@@ -1,0 +1,187 @@
+import { countryNameEn, countryNameHu } from "@/lib/geo/countries";
+import type {
+  CategoryRow, ClueRow, CountryComparisonRow, CountryRow, QuestionCountryRow, QuestionOptionRow, QuestionRow, RegionRow, TableRows
+} from "@/types/domain";
+import { CHOICE_FACTS, COMPARISON_FACTS, COUNTRY_FACTS, DE_REGIONS, FACT_LICENSE, HU_REGIONS, LETTER_FACTS, REGION_FACTS, SRC, TRUE_FALSE_FACTS } from "./facts";
+import { stableId } from "./ids";
+
+/** A 0003 + 0007 migrációk kategóriái (azonos slugok). */
+export const CATEGORIES: [string, string, string][] = [
+  ["driving-side", "Közlekedési oldal", "Bal- vagy jobbkormányos közlekedés"],
+  ["bollards", "Útoszlopok és korlátok", "Útszéli terelőoszlopok, kilométerkövek, korlátok"],
+  ["road-markings", "Útburkolati jelek", "Sávjelzések, szegélyvonalak, közlekedési szabályok"],
+  ["signs", "Táblák", "Közlekedési és utcanév-táblák"],
+  ["license-plates", "Rendszámok", "Rendszámformák, színek, nemzeti jelzések"],
+  ["vegetation", "Növényzet és táj", "Jellegzetes növényzet, mezőgazdaság"],
+  ["architecture", "Építészet", "Épülettípusok, tetők, településkép"],
+  ["language-script", "Nyelv és írás", "Nyelvek, írásrendszerek, jellegzetes betűk"],
+  ["car-meta", "Autó és kamera", "Street View-kamera és -autó jellegzetességei"],
+  ["road-surface", "Útburkolat és útminőség", "Aszfalt, útszél, útminőség"],
+  ["utility-poles", "Villanyoszlopok és közmű", "Oszloptípusok, vezetékek, közmű-infrastruktúra"],
+  ["terrain-climate", "Domborzat és éghajlat", "Tájkép, domborzat, éghajlati jellegzetességek"],
+  ["regional", "Regionális sajátosságok", "Országon belüli, régióra jellemző jegyek"],
+  ["contact-info", "Telefonszámok és webcímek", "Hívószámok és internetes országkódok feliratokon"]
+];
+
+const T0 = "2026-01-01T00:00:00.000Z";
+const cat = (slug: string) => stableId("category", slug);
+export const countryId = (iso2: string) => stableId("country", iso2);
+export const regionId = (code: string) => stableId("region", code);
+
+type Seed = { [K in keyof TableRows]?: TableRows[K][] };
+
+function question(key: string, p: Partial<QuestionRow> & Pick<QuestionRow, "type" | "prompt">): QuestionRow {
+  return {
+    id: stableId("question", key), category_id: null, image_url: null, image_alt: "", image_attribution: null, correct_text: null,
+    accepted_answers: [], explanation: "", difficulty: 1, source_url: null, license: FACT_LICENSE, status: "approved", version: 1,
+    region_id: null, tags: [], certainty: "fact", sources: [], streetview: null, location_key: null, media_license: null,
+    submitted_by: null, reviewed_by: null, reviewed_at: T0, review_note: "Kezdeti kurált seed – kiadás előtt emberi lektorálás szükséges.",
+    license_grant: false, created_at: T0, updated_at: T0, ...p
+  };
+}
+
+/** A teljes kiinduló tartalom (demo módban ez az első induláskor létrejövő adatbázis; Supabase-hez SQL-be generálható). */
+export function buildContentSeed(): Seed {
+  const categories: CategoryRow[] = CATEGORIES.map(([slug, name_hu, description]) => ({ id: cat(slug), slug, name_hu, description, created_at: T0 }));
+
+  const countries: CountryRow[] = COUNTRY_FACTS.map(([iso2, , , , continent, en]) => ({
+    id: countryId(iso2), iso2, name_hu: countryNameHu(iso2) ?? iso2, name_en: en ?? countryNameEn(iso2) ?? iso2, continent,
+    source_url: SRC.iso3166.url, license: "ISO 3166-1 kód; nevek: i18n-iso-countries (MIT, CLDR alapú); kontinens: UN M49",
+    coverage_status: "unknown", rollout_phase: 1, created_at: T0, updated_at: T0
+  }));
+  const name = (iso2: string) => countries.find((c) => c.iso2 === iso2)?.name_hu ?? iso2;
+
+  const regions: RegionRow[] = [
+    ...HU_REGIONS.map(([code, hu, en, kind]) => ({ code, hu, en, kind, country: "HU", src: SRC.huRegions.url })),
+    ...DE_REGIONS.map(([code, hu, en, kind]) => ({ code, hu, en, kind, country: "DE", src: SRC.deRegions.url }))
+  ].map((r) => ({ id: regionId(r.code), country_id: countryId(r.country), code: r.code, name_hu: r.hu, name_en: r.en, kind: r.kind, source_url: r.src, license: "ISO 3166-2 kód és hivatalos név", created_at: T0 }));
+
+  const questions: QuestionRow[] = [];
+  const qc: QuestionCountryRow[] = [];
+  const options: QuestionOptionRow[] = [];
+  const clues: ClueRow[] = [];
+  const addCountryQ = (key: string, iso2: string, p: Partial<QuestionRow> & Pick<QuestionRow, "prompt">) => {
+    const q = question(key, { type: "country", ...p });
+    questions.push(q); qc.push({ question_id: q.id, country_id: countryId(iso2) });
+  };
+
+  for (const [iso2, plate, tld, phone] of COUNTRY_FACTS) {
+    const n = name(iso2);
+    addCountryQ(`plate-${iso2}`, iso2, {
+      prompt: `Egy autón a „${plate}” nemzetközi gépjárműjelzés látható (az EU-s rendszám kék sávjában vagy külön ovális matricán). Melyik ország?`,
+      category_id: cat("license-plates"), difficulty: plate.length === 1 ? 1 : 2, tags: ["nemzeti-jelzes"],
+      explanation: `A „${plate}” ${n} nemzetközi gépjárműjelzése (a bécsi közúti közlekedési egyezmény szerinti megkülönböztető jelzés).`,
+      sources: [SRC.plates], source_url: SRC.plates.url
+    });
+    if (tld) addCountryQ(`tld-${iso2}`, iso2, {
+      prompt: `Egy reklámtáblán „…${tld}” végződésű webcím olvasható. Melyik ország internetes országkódja ez?`,
+      category_id: cat("contact-info"), difficulty: 1, tags: ["domain"],
+      explanation: `A ${tld} ${n} internetes országkód-legfelsőbb szintű tartománya (ccTLD).`, sources: [SRC.tld], source_url: SRC.tld.url
+    });
+    addCountryQ(`phone-${iso2}`, iso2, {
+      prompt: `Egy cégtáblán „${phone}” kezdetű nemzetközi telefonszám áll. Melyik ország hívószáma ez?`,
+      category_id: cat("contact-info"), difficulty: phone.length <= 3 ? 2 : 3, tags: ["hivoszam"],
+      explanation: `A ${phone} ${n} nemzetközi hívószáma (ITU E.164).`, sources: [SRC.phone], source_url: SRC.phone.url
+    });
+    clues.push({
+      id: stableId("clue", `quick-${iso2}`), country_id: countryId(iso2), category_id: cat("contact-info"),
+      title: `Gyors azonosítók – ${n}`,
+      description: `Nemzetközi gépjárműjelzés: ${plate} · Internetes országkód: ${tld ?? "nincs saját"} · Hívószám: ${phone}`,
+      tips: "Feliratokon, reklámokon és rendszámokon ezek a kódok gyakran azonnal eldöntik az országot.",
+      difficulty: 1, source_url: SRC.plates.url, license: FACT_LICENSE, created_at: T0, updated_at: T0
+    });
+  }
+
+  for (const l of LETTER_FACTS) {
+    addCountryQ(`letters-${l.iso2}`, l.iso2, {
+      prompt: `Egy útjelző táblán a következő betű(k) szerepel(nek): „${l.letters}”. Melyik ország nyelvére utal ez a legvalószínűbben?`,
+      category_id: cat("language-script"), difficulty: l.difficulty, certainty: l.certainty, tags: ["betuk"],
+      explanation: l.note, sources: [{ url: l.source }], source_url: l.source
+    });
+    clues.push({
+      id: stableId("clue", `letters-${l.iso2}`), country_id: countryId(l.iso2), category_id: cat("language-script"),
+      title: `Jellegzetes betűk: ${l.letters} (${l.language})`, description: l.note,
+      tips: l.certainty === "indicator" ? "Valószínűsítő jel – más jelekkel együtt használd." : "Erős, megbízható jel.",
+      difficulty: l.difficulty, source_url: l.source, license: FACT_LICENSE, created_at: T0, updated_at: T0
+    });
+  }
+
+  questions.push(question("text-thorn", {
+    type: "text", prompt: "Melyik nyelv ábécéjének betűje a „þ” (thorn)? Írd be a nyelv nevét!", correct_text: "izlandi",
+    accepted_answers: ["izlandi nyelv", "icelandic"], category_id: cat("language-script"), difficulty: 2,
+    explanation: "A þ a mai nemzeti nyelvek közül csak az izlandiban használatos.", sources: [{ url: "https://en.wikipedia.org/wiki/Icelandic_orthography" }]
+  }));
+  qc.push({ question_id: stableId("question", "text-thorn"), country_id: countryId("IS") });
+  questions.push(question("text-o-u", {
+    type: "text", prompt: "Melyik nyelvre utal a kettős ékezetes „ő” és „ű” betű? Írd be a nyelv nevét!", correct_text: "magyar",
+    accepted_answers: ["magyar nyelv", "hungarian"], category_id: cat("language-script"), difficulty: 1,
+    explanation: "A kettős ékezetes ő és ű csak a magyar ábécében szerepel.", sources: [{ url: "https://en.wikipedia.org/wiki/Hungarian_alphabet" }]
+  }));
+  qc.push({ question_id: stableId("question", "text-o-u"), country_id: countryId("HU") });
+
+  for (const c of CHOICE_FACTS) {
+    const q = question(`choice-${c.key}`, {
+      type: "multiple_choice", prompt: c.prompt, category_id: cat(c.category), difficulty: c.difficulty, certainty: c.certainty,
+      explanation: c.explanation, sources: [{ url: c.source }], source_url: c.source, tags: ["megkulonbozteto"]
+    });
+    questions.push(q);
+    qc.push({ question_id: q.id, country_id: countryId(c.correct) });
+    c.options.forEach((iso, i) => options.push({
+      id: stableId("option", `${c.key}-${iso}`), question_id: q.id, label: name(iso), is_correct: iso === c.correct, position: i, explanation: c.wrong?.[iso] ?? null
+    }));
+    clues.push({
+      id: stableId("clue", `choice-${c.key}`), country_id: countryId(c.correct), category_id: cat(c.category),
+      title: c.prompt.replace(/ Melyik.*$/, "").replace(/ Az alábbi.*$/, ""), description: c.explanation, tips: null,
+      difficulty: c.difficulty, source_url: c.source, license: FACT_LICENSE, created_at: T0, updated_at: T0
+    });
+  }
+
+  for (const t of TRUE_FALSE_FACTS) {
+    const q = question(`tf-${t.key}`, {
+      type: "true_false", prompt: t.prompt, correct_text: t.truth ? "igaz" : "hamis", category_id: cat(t.category), difficulty: t.difficulty,
+      explanation: t.explanation, sources: [{ url: t.source }], source_url: t.source
+    });
+    questions.push(q);
+    for (const iso of t.countries) qc.push({ question_id: q.id, country_id: countryId(iso) });
+  }
+
+  for (const r of REGION_FACTS) {
+    const q = question(`region-${r.key}`, {
+      type: "region", prompt: r.prompt, region_id: regionId(r.region), category_id: cat(r.category), difficulty: r.difficulty,
+      explanation: r.explanation, sources: [{ url: r.source }], source_url: r.source, tags: ["regio"]
+    });
+    questions.push(q);
+    qc.push({ question_id: q.id, country_id: countryId(r.country) });
+  }
+
+  // Street View-jelöltek: csak VÁZLAT. Nem kerülnek gyakorlásba, amíg egy moderátor az API-s lefedettség-ellenőrzés után jóvá nem hagyja.
+  const svCandidates: [string, string, number, number, string][] = [
+    ["sv-hu-heroes-square", "HU", 47.515, 19.0775, "Budapest, Hősök tere környéke"],
+    ["sv-fr-champs-elysees", "FR", 48.8698, 2.3075, "Párizs, Champs-Élysées"],
+    ["sv-it-rome-via-del-corso", "IT", 41.9009, 12.4813, "Róma, Via del Corso"]
+  ];
+  for (const [key, iso2, lat, lng, place] of svCandidates) {
+    addCountryQ(key, iso2, {
+      prompt: "Nézz körül a Street View-panorámán! Melyik országban jársz?", streetview: { lat, lng, heading: 0, pitch: 0 },
+      location_key: `${lat.toFixed(3)},${lng.toFixed(3)}`, status: "draft", reviewed_at: null, category_id: cat("car-meta"), difficulty: 1,
+      review_note: `Jelölt helyszín (${place}). Jóváhagyás előtt: lefedettség-ellenőrzés (Street View Metadata API) és a helyszín kézi megtekintése.`,
+      explanation: `A helyszín: ${place}.`, media_license: "Google Street View – a megjelenítés a Google Maps Platform feltételei szerint, a kép nem tárolható.",
+      tags: ["streetview"]
+    });
+  }
+
+  const comparisons: CountryComparisonRow[] = COMPARISON_FACTS.map((c) => ({
+    id: stableId("comparison", `${c.a}-${c.b}`), country_a_id: countryId(c.a), country_b_id: countryId(c.b), title: c.title, summary: c.summary,
+    differences: c.differences, source_url: SRC.plates.url, license: FACT_LICENSE, created_at: T0
+  }));
+
+  return {
+    categories, countries, regions, questions, question_countries: qc, question_options: options, clues, country_comparisons: comparisons,
+    app_settings: [
+      { key: "gamification_enabled", value: true, updated_by: null, updated_at: T0 },
+      { key: "leaderboard_enabled", value: false, updated_by: null, updated_at: T0 },
+      { key: "community_submissions_enabled", value: true, updated_by: null, updated_at: T0 },
+      { key: "ai_assistant_enabled", value: true, updated_by: null, updated_at: T0 }
+    ]
+  };
+}
