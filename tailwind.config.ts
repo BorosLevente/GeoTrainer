@@ -4,7 +4,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#0f1218", panel: "#171c25", panel2: "#1e2430", line: "#2a3242",
+        bg: "#0b0e14", panel: "#131822", panel2: "#1a2130", line: "#273044",
         ink: "#e6eaf2", mute: "#8b95a8", brand: "#38bdf8", accent: "#22d3ee",
         ok: "#34d399", bad: "#f87171"
       },

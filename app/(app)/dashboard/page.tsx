@@ -1,39 +1,94 @@
 import Link from "next/link";
-import { Notice } from "@/components/Notice";
-import { loadAttempts, loadCatalog } from "@/lib/data";
-import { accuracy, avgTimeMs, confusedPairs, countryStats, groupStats, sessionCount, weakest } from "@/lib/practice/stats";
+import { ArrowRight, CalendarCheck, Flame, RotateCcw, Sparkles } from "lucide-react";
+import { Badge, EmptyState, PageHeader, ProgressBar, Stat, fmtDate, pct, secs } from "@/components/ui";
+import { recommendationHref } from "@/lib/engine/recommendations";
+import { modeTitle } from "@/lib/practice/modes";
+import { getCtx } from "@/lib/server/auth/session";
+import { loadInsights } from "@/lib/server/services/insights";
+import { recentSessions } from "@/lib/server/services/practice";
+
+export const metadata = { title: "Áttekintés" };
 
 export default async function Page() {
-  const [{ attempts, error: e1 }, { countries, categories, error: e2 }] = await Promise.all([loadAttempts(), loadCatalog()]);
-  const loadError = e1 ?? e2;
-  const cName = new Map(countries.map((c) => [c.id, c.name_hu])); const kName = new Map(categories.map((c) => [c.id, c.name_hu]));
-  const { byCountry, multi } = countryStats(attempts);
-  const wc = weakest(byCountry);
-  const wk = weakest(groupStats(attempts, (a) => a.category_id));
-  const pairs = confusedPairs(attempts, 3);
-  const tile = (l: string, v: string) => (<div className="card"><p className="text-sm text-mute">{l}</p><p className="mt-1 text-2xl font-semibold">{v}</p></div>);
-  const has = attempts.length > 0;
-  const rec = wc[0] ? { href: `/practice?country=${wc[0].key}`, text: `${cName.get(wc[0].key) ?? "?"} gyakorlása` } : { href: "/practice", text: "Véletlenszerű gyakorlás indítása" };
+  const ctx = await getCtx();
+  const [ins, recent] = await Promise.all([loadInsights(ctx), recentSessions(ctx, 6)]);
+  const o = ins.analytics.overview;
+  const has = o.total > 0;
+  const name = (id: string) => ins.countryNames[id]?.name ?? "Ismeretlen";
+  const weak = ins.analytics.countryMastery.filter((m) => m.score !== null).sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, 5);
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Dashboard</h1>
-      {loadError && <Notice kind="error">{loadError}</Notice>}
+      <PageHeader eyebrow="Áttekintés" title={`Szia, ${ctx.viewer!.displayName}!`} description={has ? "Itt látod, hol tartasz és mit érdemes most gyakorolni." : "Kezdj egy rövid körrel – utána személyre szabott ajánlásokat kapsz."}
+        actions={<Link href="/practice" className="btn btn-primary"><Sparkles size={16} aria-hidden /> Új gyakorlás</Link>} />
+
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tile("Összesített pontosság", has ? `${Math.round(accuracy(attempts) * 100)}%` : "–")}
-        {tile("Megválaszolt kérdések", String(attempts.length))}
-        {tile("Gyakorlási alkalmak", String(sessionCount(attempts)))}
-        {tile("Átlagos válaszidő", has ? `${(avgTimeMs(attempts) / 1000).toFixed(1)} mp` : "–")}
+        <Stat label="Pontosság" value={has ? pct(o.accuracy) : "–"} hint={has ? `${o.correct} / ${o.total} helyes` : "Még nincs válasz"} tone={has ? (o.accuracy >= 0.7 ? "ok" : o.accuracy < 0.4 ? "bad" : "brand") : undefined} />
+        <Stat label="Esedékes ismétlés" value={ins.dueCount} hint={<Link href="/practice?mode=mistakes" className="text-brand hover:underline">Ismétlés indítása →</Link>} />
+        <Stat label="Gyakorlási körök" value={o.sessions} hint={has ? `Átlagos válaszidő: ${secs(o.avgTimeMs)}` : undefined} />
+        {ins.game ? (
+          <div className="card">
+            <p className="text-xs uppercase tracking-wide text-mute">Szint {ins.game.level.level}</p>
+            <p className="mt-1 text-2xl font-semibold tabular-nums">{ins.game.xp} XP</p>
+            <div className="mt-2"><ProgressBar value={ins.game.level.progress} label="Szint-előrehaladás" /></div>
+            <p className="mt-2 flex items-center gap-1 text-xs text-mute"><Flame size={14} className="text-amber-400" aria-hidden /> {ins.game.streak.current} napos sorozat</p>
+          </div>
+        ) : <Stat label="Még nem látott kérdés" value={ins.unseenCount} />}
       </div>
-      {!has && !loadError && <div className="card text-sm text-mute">Még nincs elmentett válaszod. <Link href="/practice" className="text-brand">Indíts egy gyakorlást</Link>, és itt látod majd a fejlődésedet.</div>}
-      {has && <div className="grid gap-4 lg:grid-cols-3">
-        <section className="card"><h2 className="mb-2 font-semibold">Leggyengébb országok</h2>{wc.length ? <ul className="space-y-1 text-sm">{wc.map((g) => <li key={g.key}>{cName.get(g.key) ?? "Ismeretlen ország"} — {Math.round(g.accuracy * 100)}%</li>)}</ul> : <p className="text-sm text-mute">Nincs elég adat (országonként legalább 3 válasz kell).</p>}
-          {multi.total > 0 && <p className="mt-2 text-xs text-mute">Több országot érintő kérdések külön: {Math.round(multi.accuracy * 100)}% ({multi.total} válasz).</p>}</section>
-        <section className="card"><h2 className="mb-2 font-semibold">Leggyengébb kategóriák</h2>{wk.length ? <ul className="space-y-1 text-sm">{wk.map((g) => <li key={g.key}>{kName.get(g.key) ?? "Ismeretlen kategória"} — {Math.round(g.accuracy * 100)}%</li>)}</ul> : <p className="text-sm text-mute">Nincs elég adat.</p>}</section>
-        <section className="card"><h2 className="mb-2 font-semibold">Gyakran összekevert</h2>{pairs.length ? <ul className="space-y-1 text-sm">{pairs.map((p) => <li key={p.expected + p.chosen}>{cName.get(p.expected)} ↔ {cName.get(p.chosen)} ({p.count}×)</li>)}</ul> : <p className="text-sm text-mute">Nincs elég adat.</p>}</section>
-      </div>}
-      <section className="card flex items-center justify-between gap-3"><div><h2 className="font-semibold">Ajánlott következő gyakorlás</h2><p className="text-sm text-mute">{rec.text}</p></div><Link href={rec.href} className="btn btn-primary">Indítás</Link></section>
-      {has && <section className="card"><h2 className="mb-2 font-semibold">Legutóbbi eredmények</h2>
-        <ul className="space-y-1 text-sm">{attempts.slice(0, 8).map((a, i) => <li key={i} className="flex justify-between"><span>{(a.question_country_ids?.length ?? 0) === 1 ? cName.get(a.question_country_ids![0]) ?? "Ország" : "Több ország"}</span><span className={a.is_correct ? "text-ok" : "text-bad"}>{a.is_correct ? "Helyes" : "Hibás"}</span></li>)}</ul></section>}
+
+      <section aria-labelledby="rec-h">
+        <h2 id="rec-h" className="mb-3 text-lg font-semibold">Ajánlott következő lépések</h2>
+        <div className="grid gap-3 md:grid-cols-2">
+          {ins.recommendations.map((r) => (
+            <Link key={r.key} href={recommendationHref(r)} className="card card-hover group flex items-start justify-between gap-3">
+              <div><p className="font-medium">{r.title}</p><p className="mt-1 text-sm text-mute">{r.reason}</p><p className="mt-2 text-xs text-brand">{modeTitle(r.mode)}</p></div>
+              <ArrowRight className="mt-1 shrink-0 text-mute transition-transform group-hover:translate-x-1 group-hover:text-brand" size={18} aria-hidden />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {ins.game?.daily.available && (
+        <section className="card flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3"><CalendarCheck className="text-accent" aria-hidden /><div><p className="font-medium">Napi kihívás</p><p className="text-sm text-mute">{ins.game.daily.completedToday ? "A mai kihívást már teljesítetted. Holnap új jön!" : "5 kérdés – ma mindenki ugyanazt kapja."}</p></div></div>
+          {!ins.game.daily.completedToday && <Link href="/practice?mode=daily&autostart=1" className="btn btn-primary">Indítás</Link>}
+        </section>
+      )}
+
+      {has ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="card">
+            <h2 className="mb-3 font-semibold">Fejlesztendő országok</h2>
+            {weak.length ? <ul className="space-y-3 text-sm">{weak.map((m) => (
+              <li key={m.key}><div className="mb-1 flex justify-between"><Link href={`/countries/${ins.countryNames[m.key]?.iso2 ?? ""}`} className="hover:text-brand">{name(m.key)}</Link><span className="text-mute">{m.level} · {m.total} válasz</span></div><ProgressBar value={m.score ?? 0} label={`${name(m.key)} tudásszint`} /></li>
+            ))}</ul> : <p className="text-sm text-mute">Országonként legalább 3 válasz kell a tudásszinthez.</p>}
+          </section>
+          <section className="card">
+            <h2 className="mb-3 font-semibold">Gyakran összekevert</h2>
+            {ins.analytics.confusions.length ? <ul className="space-y-2 text-sm">{ins.analytics.confusions.slice(0, 5).map((c) => (
+              <li key={c.expected + c.chosen} className="flex items-center justify-between gap-2"><span>{name(c.expected)} → <span className="text-bad">{name(c.chosen)}</span></span>
+                <Link className="text-xs text-brand hover:underline" href={`/practice?mode=compare&countryIds=${c.expected},${c.chosen}`}>{c.count}× · gyakorlás</Link></li>
+            ))}</ul> : <p className="text-sm text-mute">Még nincs összekeverési minta. Szép munka!</p>}
+          </section>
+        </div>
+      ) : (
+        <EmptyState icon={<RotateCcw />} title="Még nincs elmentett válaszod" action={<Link href="/practice" className="btn btn-primary">Első kör indítása</Link>}>
+          A statisztikák kizárólag a ténylegesen megadott válaszaidból készülnek – nincs kitalált adat.
+        </EmptyState>
+      )}
+
+      {recent.length > 0 && (
+        <section className="card">
+          <h2 className="mb-3 font-semibold">Legutóbbi körök</h2>
+          <div className="overflow-x-auto"><table className="table">
+            <thead><tr><th>Dátum</th><th>Mód</th><th>Eredmény</th><th>Átl. idő</th><th /></tr></thead>
+            <tbody>{recent.map((s) => (
+              <tr key={s.id}><td>{fmtDate(s.startedAt, true)}</td><td>{modeTitle(s.mode === "assignment" || s.mode === "daily" ? s.mode : s.baseMode)}</td>
+                <td>{s.answered ? `${s.correct}/${s.answered}` : "–"} {!s.finished && <Badge tone="warn">folyamatban</Badge>}</td><td>{s.answered ? secs(s.avgTimeMs) : "–"}</td>
+                <td className="text-right"><Link href={`/practice/${s.id}`} className="text-brand hover:underline">{s.finished ? "Megtekintés" : "Folytatás"}</Link></td></tr>
+            ))}</tbody>
+          </table></div>
+        </section>
+      )}
     </div>
   );
 }

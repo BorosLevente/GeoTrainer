@@ -13,3 +13,8 @@ coverage
 *.pem
 .DS_Store
 npm-debug.log*
+
+# helyi demo adatbázis és tesztkimenetek
+.data/
+test-results/
+playwright-report/

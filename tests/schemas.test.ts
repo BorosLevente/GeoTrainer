@@ -1,6 +1,5 @@
 import { describe, it, expect } from "vitest";
 import { countrySchema, categorySchema, clueSchema, clueImageSchema } from "@/lib/schemas";
-import { parseField, searchFilter } from "@/components/AdminCrud";
 
 const U = "11111111-1111-4111-8111-111111111111";
 describe("admin sémák", () => {
@@ -25,18 +24,5 @@ describe("admin sémák", () => {
   it("tananyagkép: alt szöveg kötelező", () => {
     expect(clueImageSchema.safeParse({ clue_id: U, url: "https://x.hu/a.png", alt_text: "" }).success).toBe(false);
     expect(clueImageSchema.safeParse({ clue_id: U, url: "https://x.hu/a.png", alt_text: "bólya" }).success).toBe(true);
-  });
-});
-describe("admin űrlap-segédek", () => {
-  it("mezőértékek feldolgozása", () => {
-    expect(parseField({ name: "iso2", label: "", upper: true, required: true }, " hu ")).toBe("HU");
-    expect(parseField({ name: "n", label: "", kind: "number" }, "3")).toBe(3);
-    expect(parseField({ name: "x", label: "" }, "")).toBeNull();
-    expect(parseField({ name: "c", label: "", kind: "select" }, "")).toBeNull();
-    expect(parseField({ name: "b", label: "", kind: "bool" }, undefined)).toBe(false);
-  });
-  it("a keresőszűrő nem enged vezérlőkaraktert a PostgREST-szűrőbe", () => {
-    expect(searchFilter(["name_hu", "iso2"], "a,b)(%*")).toBe("name_hu.ilike.%a b%,iso2.ilike.%a b%");
-    expect(searchFilter(["x"], " ,, ")).toBe("");
   });
 });

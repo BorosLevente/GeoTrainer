@@ -1,14 +1,27 @@
 @tailwind base; @tailwind components; @tailwind utilities;
 :root { color-scheme: dark; }
-body { @apply bg-bg text-ink font-sans antialiased; }
+body {
+  @apply bg-bg text-ink font-sans antialiased;
+  background-image: radial-gradient(1200px 600px at 80% -10%, rgba(56, 189, 248, 0.07), transparent 60%), radial-gradient(900px 500px at -10% 110%, rgba(34, 211, 238, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
 @layer components {
-  .card { @apply rounded-xl2 border border-line bg-panel p-5; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-panel2 px-4 py-2 text-sm font-medium transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50; }
+  .card { @apply rounded-xl2 border border-line bg-panel/90 p-5 shadow-[0_1px_0_rgba(255,255,255,0.03)_inset]; }
+  .card-hover { @apply transition-colors hover:border-brand/50; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-panel2 px-4 py-2 text-sm font-medium transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50; }
   .btn-primary { @apply border-transparent bg-brand text-slate-950 hover:bg-accent; }
-  .input { @apply w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm placeholder:text-mute focus:border-brand focus:outline-none; }
+  .btn-danger { @apply border-bad/40 text-bad hover:border-bad hover:bg-bad/10; }
+  .btn-ghost { @apply border-transparent bg-transparent hover:bg-panel2; }
+  .input { @apply w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm placeholder:text-mute focus:border-brand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40; }
   .label { @apply mb-1 block text-sm text-mute; }
   .err { @apply mt-1 text-xs text-bad; }
-  .chip { @apply rounded-full border border-line px-3 py-1 text-xs text-mute; }
+  .chip { @apply rounded-full border border-line px-3 py-1 text-xs text-mute transition-colors hover:border-brand/60; }
   .chip-on { @apply border-brand bg-brand/10 text-brand; }
+  .table { @apply w-full text-left text-sm; }
+  .table th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-mute; }
+  .table td { @apply border-b border-line/60 px-3 py-2 align-top; }
+  .prose-geo p { @apply mb-3 text-sm leading-relaxed text-ink/90; }
+  .prose-geo h2 { @apply mb-2 mt-6 text-lg font-semibold; }
+  .prose-geo ul { @apply mb-3 list-disc space-y-1 pl-5 text-sm text-ink/90; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

@@ -187,6 +187,7 @@ export interface RoundView {
 
 async function ownSession(ctx: Ctx, sessionId: string): Promise<PracticeSessionRow> {
   const viewer = requireViewer(ctx);
+  if (!z.string().uuid().safeParse(sessionId).success) throw notFound("A gyakorlási kör nem található.");
   const s = await ctx.store.first("practice_sessions", { id: sessionId });
   if (!s || s.user_id !== viewer.id) throw notFound("A gyakorlási kör nem található.");
   return s;

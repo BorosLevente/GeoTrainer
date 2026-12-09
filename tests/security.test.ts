@@ -83,14 +83,39 @@ describe("migrationök statikus ellenőrzése (NEM helyettesíti a valós RLS-te
 
 describe("titokvédelem a kódban", () => {
   const files = ["app", "components", "lib", "middleware.ts", "types"].flatMap((p) => { const full = path.join(root, p); return statSync(full).isDirectory() ? walk(full) : [full]; });
-  it("a service_role kulcs sehol nem szerepel a futó alkalmazás kódjában", () => {
-    for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/service_role|SERVICE_ROLE/i);
+  const rel = (f: string) => path.relative(root, f).split(path.sep).join("/");
+  /** A service-role kulcs csak szerveroldali modulban fordulhat elő (lib/server: „server-only”; a middleware Edge-en fut, csak a meglétét vizsgálja). */
+  const SERVICE_ROLE_ALLOWED = /^(lib\/server\/|lib\/supabase\/middleware\.ts$)/;
+  it("a service_role kulcs csak a szerveroldali rétegben szerepel", () => {
+    for (const f of files) if (!SERVICE_ROLE_ALLOWED.test(rel(f))) expect(readFileSync(f, "utf8"), rel(f)).not.toMatch(/service_role|SERVICE_ROLE/i);
+  });
+  it("a szerveroldali modulok server-only jelölésűek, ahol titkot érnek el", () => {
+    for (const f of ["lib/server/supabase-admin.ts", "lib/server/config.ts", "lib/server/auth/session.ts", "lib/server/http.ts", "lib/server/ai/assistant.ts"]) {
+      expect(readFileSync(path.join(root, f), "utf8"), f).toMatch(/^import "server-only";/m);
+    }
+  });
+  it("kliens komponens nem importál futásidőben szerveroldali modult (csak típust)", () => {
+    for (const f of files) {
+      const src = readFileSync(f, "utf8");
+      if (!/^["']use client["'];?/m.test(src)) continue;
+      for (const m of src.matchAll(/^import\s+(?!type\s)[^;]*from\s+["']@\/lib\/server[^"']*["']/gm)) throw new Error(`${rel(f)}: ${m[0]}`);
+    }
   });
   it("nincs NEXT_PUBLIC_ előtagú titok", () => {
     for (const f of files) expect(readFileSync(f, "utf8"), f).not.toMatch(/NEXT_PUBLIC_[A-Z_]*(SERVICE|SECRET)/);
   });
-  it(".gitignore védi az .env fájlokat", () => {
+  it(".gitignore védi az .env fájlokat és a helyi demo adatbázist", () => {
     const g = readFileSync(path.join(root, ".gitignore"), "utf8");
-    expect(g).toMatch(/^\.env\.local$/m); expect(g).toMatch(/^node_modules$/m);
+    expect(g).toMatch(/^\.env\.local$/m); expect(g).toMatch(/^node_modules$/m); expect(g).toMatch(/^\.data\/?$/m);
+  });
+});
+
+describe("0007: a helyes válaszok és az eredményírás a klienstől el van zárva", () => {
+  const m7 = sql("0007_geotrainer_core.sql");
+  it("a választáblák nem olvashatók közvetlenül (authenticated)", () => {
+    expect(m7).toMatch(/revoke all on public\.questions, public\.question_options, public\.question_countries from authenticated/);
+  });
+  it("a kliens nem írhat attempts / practice_sessions táblába (csak a szerver, ellenőrzés után)", () => {
+    expect(m7).toMatch(/revoke insert, update, delete on public\.attempts, public\.practice_sessions from authenticated/);
   });
 });

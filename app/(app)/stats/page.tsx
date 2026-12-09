@@ -1,35 +1,101 @@
-import { Notice } from "@/components/Notice";
-import { GroupChart, ProgressChart } from "@/components/StatsView";
-import { loadAttempts, loadCatalog } from "@/lib/data";
-import { accuracy, avgTimeMs, confusedPairs, countryStats, groupStats, progressByDay, sessionCount } from "@/lib/practice/stats";
+import Link from "next/link";
+import { BarChart3 } from "lucide-react";
+import { AccuracyBars, type Point } from "@/components/stats/Charts";
+import { TrendPanel } from "@/components/stats/TrendPanel";
+import { Badge, EmptyState, PageHeader, ProgressBar, Stat, pct, secs } from "@/components/ui";
+import type { Bucket, PeriodComparison } from "@/lib/engine/analytics";
+import { modeTitle } from "@/lib/practice/modes";
+import { getCtx } from "@/lib/server/auth/session";
+import { loadInsights } from "@/lib/server/services/insights";
+
+export const metadata = { title: "Statisztikák" };
+const toPoints = (b: Bucket[], name: (k: string) => string): Point[] => b.map((x) => ({ label: name(x.key), accuracy: Math.round(x.accuracy * 100), total: x.total }));
+const DIFF = ["", "Könnyű", "Közepes", "Nehéz"];
+
+function Delta({ c, label }: { c: PeriodComparison; label: string }) {
+  const d = c.accuracyDelta;
+  return (
+    <div className="card">
+      <p className="text-xs uppercase tracking-wide text-mute">{label}</p>
+      <p className="mt-1 text-2xl font-semibold tabular-nums">{c.current.total ? pct(c.current.accuracy) : "–"}</p>
+      <p className="mt-1 text-xs text-mute">
+        {c.current.total} válasz · előző időszak: {c.previous.total ? pct(c.previous.accuracy) : "nincs adat"}
+        {d !== null && <span className={d >= 0 ? " text-ok" : " text-bad"}> ({d >= 0 ? "+" : ""}{Math.round(d * 100)} százalékpont)</span>}
+      </p>
+    </div>
+  );
+}
 
 export default async function Page() {
-  const [{ attempts, error: e1 }, { countries, categories, error: e2 }] = await Promise.all([loadAttempts(), loadCatalog()]);
-  const loadError = e1 ?? e2;
-  const h1 = <h1 className="mb-6 text-2xl font-semibold">Statisztikák</h1>;
-  if (loadError) return <>{h1}<Notice kind="error">{loadError}</Notice></>;
-  if (!attempts.length) return <>{h1}<div className="card text-sm text-mute">Még nincs elmentett válaszod. Indíts egy gyakorlást, és itt megjelennek az eredményeid.</div></>;
-  const cName = new Map(countries.map((c) => [c.id, c.name_hu])); const kName = new Map(categories.map((c) => [c.id, c.name_hu]));
-  const { byCountry, multi } = countryStats(attempts);
-  const countryRows = byCountry.map((g) => ({ ...g, name: cName.get(g.key) ?? "Ismeretlen" }));
-  const byCat = groupStats(attempts, (a) => a.category_id).map((g) => ({ ...g, name: kName.get(g.key) ?? "Ismeretlen" }));
-  const pairs = confusedPairs(attempts, 10);
+  const ctx = await getCtx();
+  const ins = await loadInsights(ctx);
+  const a = ins.analytics;
+  if (!a.overview.total) {
+    return (<><PageHeader title="Statisztikák" /><EmptyState icon={<BarChart3 />} title="Még nincs elmentett válaszod" action={<Link href="/practice" className="btn btn-primary">Gyakorlás indítása</Link>}>Itt csak a ténylegesen megadott válaszaidból számolt adatok jelennek meg.</EmptyState></>);
+  }
+  const cn = (id: string) => ins.countryNames[id]?.name ?? "Ismeretlen";
+  const countries = [...a.byCountry].sort((x, y) => x.accuracy - y.accuracy);
+  const trend = (t: typeof a.daily): Point[] => t.map((p) => ({ label: p.key, accuracy: Math.round(p.accuracy * 100), total: p.total }));
   return (
     <div className="space-y-6">
-      {h1}
+      <PageHeader eyebrow="Statisztikák" title="A fejlődésed" description="Minden szám a tárolt válaszaidból számolódik (legfeljebb az utolsó 5000 válasz)." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="card"><p className="text-sm text-mute">Összesített pontosság</p><p className="text-3xl font-semibold text-brand">{Math.round(accuracy(attempts) * 100)}%</p></div>
-        <div className="card"><p className="text-sm text-mute">Megválaszolt kérdések</p><p className="text-3xl font-semibold">{attempts.length}</p></div>
-        <div className="card"><p className="text-sm text-mute">Gyakorlási alkalmak</p><p className="text-3xl font-semibold">{sessionCount(attempts)}</p></div>
-        <div className="card"><p className="text-sm text-mute">Átlagos válaszidő</p><p className="text-3xl font-semibold">{(avgTimeMs(attempts) / 1000).toFixed(1)} mp</p></div>
+        <Stat label="Összesített pontosság" value={pct(a.overview.accuracy)} hint={`${a.overview.correct} / ${a.overview.total}`} tone="brand" />
+        <Stat label="Átlagos válaszidő" value={secs(a.overview.avgTimeMs)} hint={a.overview.timeouts ? `${a.overview.timeouts} időtúllépés` : undefined} />
+        <Delta c={a.week} label="Utolsó 7 nap" />
+        <Delta c={a.month} label="Utolsó 30 nap" />
       </div>
-      <section className="card"><h2 className="mb-3 font-semibold">Időbeli fejlődés</h2><ProgressChart data={progressByDay(attempts)} /></section>
-      {countryRows.length > 0 && <section className="card"><h2 className="mb-3 font-semibold">Országonként</h2><p className="mb-2 text-xs text-mute">Csak az egyértelműen egy országhoz tartozó kérdések számítanak ide.</p><GroupChart data={countryRows} /></section>}
-      {multi.total > 0 && <section className="card"><h2 className="mb-1 font-semibold">Több országot érintő (összehasonlító) kérdések</h2><p className="text-sm text-mute">{multi.total} válasz · pontosság {Math.round(multi.accuracy * 100)}%. Ezeket nem soroljuk egyetlen országhoz.</p></section>}
-      {byCat.length > 0 && <section className="card"><h2 className="mb-3 font-semibold">Kategóriánként</h2><GroupChart data={byCat} /></section>}
-      <section className="card"><h2 className="mb-3 font-semibold">Gyakran összekevert országpárok</h2>
-        {pairs.length === 0 ? <p className="text-sm text-mute">Még nincs elég adat.</p> :
-          <ul className="space-y-1 text-sm">{pairs.map((p) => <li key={p.expected + p.chosen}>{cName.get(p.expected)} helyett {cName.get(p.chosen)} — {p.count}×</li>)}</ul>}</section>
+
+      <section className="card"><h2 className="mb-3 font-semibold">Pontosság időben</h2>
+        <TrendPanel day={trend(a.daily)} week={trend(a.weekly)} month={trend(a.monthly)} /></section>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        {a.byCategory.length > 0 && <section className="card"><h2 className="mb-3 font-semibold">Kategóriánként</h2><AccuracyBars data={toPoints(a.byCategory, (k) => ins.categoryNames[k] ?? "Egyéb")} label="Pontosság kategóriánként" /></section>}
+        <section className="card"><h2 className="mb-3 font-semibold">Nehézség szerint</h2><AccuracyBars data={toPoints([...a.byDifficulty].sort((x, y) => x.key.localeCompare(y.key)), (k) => DIFF[Number(k)] ?? k)} label="Pontosság nehézség szerint" /></section>
+        {a.byMode.length > 0 && <section className="card"><h2 className="mb-3 font-semibold">Módonként</h2><AccuracyBars data={toPoints(a.byMode, (k) => modeTitle(k))} label="Pontosság gyakorlási módonként" /></section>}
+        <section className="card">
+          <h2 className="mb-1 font-semibold">Magabiztosság és pontosság</h2>
+          <p className="mb-3 text-xs text-mute">Mennyire egyezik az önértékelésed a valós eredménnyel.</p>
+          {a.calibration.rows.some((r) => r.total) ? (
+            <table className="table"><thead><tr><th>Jelölés</th><th>Válasz</th><th>Pontosság</th></tr></thead>
+              <tbody>{a.calibration.rows.map((r) => <tr key={r.confidence}><td>{r.label}</td><td>{r.total}</td><td>{r.total ? pct(r.accuracy) : "–"}</td></tr>)}</tbody></table>
+          ) : <p className="text-sm text-mute">Kapcsold be a magabiztosság jelölését a kör beállításainál.</p>}
+          <div className="mt-3 flex flex-wrap gap-2 text-xs">
+            <Badge tone="warn">{a.calibration.luckyGuesses} szerencsés tipp</Badge>
+            <Badge tone="bad">{a.calibration.overconfidentErrors} magabiztos tévedés</Badge>
+          </div>
+        </section>
+      </div>
+
+      <section className="card">
+        <h2 className="mb-1 font-semibold">Országonként</h2>
+        <p className="mb-3 text-xs text-mute">Csak az egyértelműen egy országhoz tartozó kérdések. Több országot érintő kérdések: {a.multiCountry.total ? `${pct(a.multiCountry.accuracy)} (${a.multiCountry.total} válasz)` : "nincs adat"}.</p>
+        <div className="overflow-x-auto"><table className="table">
+          <thead><tr><th>Ország</th><th>Válasz</th><th>Pontosság</th><th className="w-1/3">Tudásszint</th><th>Átl. idő</th></tr></thead>
+          <tbody>{countries.map((b) => {
+            const m = a.countryMastery.find((x) => x.key === b.key);
+            return (
+              <tr key={b.key}><td><Link className="hover:text-brand" href={`/countries/${ins.countryNames[b.key]?.iso2 ?? ""}`}>{cn(b.key)}</Link></td><td>{b.total}</td><td>{pct(b.accuracy)}</td>
+                <td><div className="flex items-center gap-2"><ProgressBar value={m?.score ?? 0} label={`${cn(b.key)} tudásszint`} /><span className="w-20 shrink-0 text-xs text-mute">{m?.level}</span></div></td><td>{secs(b.avgTimeMs)}</td></tr>
+            );
+          })}</tbody>
+        </table></div>
+      </section>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="card">
+          <h2 className="mb-3 font-semibold">Összekeverési párok</h2>
+          {a.confusions.length ? <ul className="space-y-2 text-sm">{a.confusions.map((c) => (
+            <li key={c.expected + c.chosen} className="flex justify-between gap-2"><span>{cn(c.expected)} helyett <span className="text-bad">{cn(c.chosen)}</span></span><Link className="text-xs text-brand hover:underline" href={`/practice?mode=compare&countryIds=${c.expected},${c.chosen}`}>{c.count}× · gyakorlás</Link></li>
+          ))}</ul> : <p className="text-sm text-mute">Nincs ismétlődő összekeverés.</p>}
+        </section>
+        <section className="card">
+          <h2 className="mb-3 font-semibold">Régiók</h2>
+          {a.byRegion.length ? <table className="table"><thead><tr><th>Régió</th><th>Válasz</th><th>Pontosság</th></tr></thead>
+            <tbody>{[...a.byRegion].sort((x, y) => x.accuracy - y.accuracy).slice(0, 12).map((b) => <tr key={b.key}><td>{ins.regionNames[b.key] ?? "?"}</td><td>{b.total}</td><td>{pct(b.accuracy)}</td></tr>)}</tbody></table>
+            : <p className="text-sm text-mute">Még nincs régiós válaszod. <Link href="/practice?mode=region" className="text-brand">Régió-kör indítása</Link></p>}
+        </section>
+      </div>
     </div>
   );
 }

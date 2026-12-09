@@ -41,7 +41,7 @@ export function mapsConfig() {
 
 export function aiConfig() {
   const key = val("ANTHROPIC_API_KEY");
-  return { apiKey: placeholder(key) ? "" : key, model: val("GEOTRAINER_AI_MODEL") || "claude-sonnet-5-5" };
+  return { apiKey: placeholder(key) ? "" : key, model: val("GEOTRAINER_AI_MODEL") || "claude-opus-5-5" };
 }
 
 /** Mely OAuth-szolgáltatók gombjai jelenjenek meg (a titkokat a Supabase Dashboard tárolja, az alkalmazás nem). */

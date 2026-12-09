@@ -1,15 +1,45 @@
 import { createServerClient } from "@supabase/ssr";
 import type { CookieOptions } from "@supabase/ssr";
-type CookieToSet = { name: string; value: string; options: CookieOptions };
 import { NextResponse, type NextRequest } from "next/server";
-import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "./env";
 
-const PUBLIC = ["/login", "/register", "/reset-password", "/update-password", "/auth"];
+type CookieToSet = { name: string; value: string; options: CookieOptions };
+
+/**
+ * Útvonalvédelem (Edge). Csak „kapuőr”: a tényleges jogosultság-ellenőrzés minden API-hívásnál és szerveroldali
+ * oldalbetöltésnél a szolgáltatásrétegben történik (lib/server/services). Az /api útvonalak maguk adnak 401-et.
+ */
+const PUBLIC_PREFIXES = ["/login", "/register", "/reset-password", "/update-password", "/auth", "/legal", "/api"];
+const isPublic = (path: string) => path === "/" || PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+
+const env = (k: string) => (process.env[k] ?? "").trim();
+const placeholder = (v: string) => !v || /YOUR-|<|CHANGE_ME/i.test(v);
+function dataMode(): "demo" | "supabase" {
+  const forced = env("GEOTRAINER_DATA_MODE");
+  if (forced === "demo" || forced === "supabase") return forced;
+  const url = env("NEXT_PUBLIC_SUPABASE_URL"), anon = env("NEXT_PUBLIC_SUPABASE_ANON_KEY"), service = env("SUPABASE_SERVICE_ROLE_KEY");
+  return /^https?:\/\//.test(url) && !placeholder(url) && anon.length > 20 && !placeholder(anon) && service.length > 20 && !placeholder(service) ? "supabase" : "demo";
+}
+
+function toLogin(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
+  url.search = "";
+  const next = request.nextUrl.pathname + request.nextUrl.search;
+  if (next !== "/") url.searchParams.set("next", next);
+  return NextResponse.redirect(url);
+}
 
 export async function updateSession(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (dataMode() === "demo") {
+    // Demo mód: a süti érvényességét a szerver ellenőrzi; itt csak a nyilvánvalóan kijelentkezett látogatót irányítjuk át.
+    if (!request.cookies.get("gt_session") && !isPublic(path)) return toLogin(request);
+    return NextResponse.next({ request });
+  }
   let response = NextResponse.next({ request });
-  if (!isSupabaseConfigured()) return response; // a UI konfigurációs tájékoztatót mutat
-  const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+  const url = env("NEXT_PUBLIC_SUPABASE_URL"), anon = env("NEXT_PUBLIC_SUPABASE_ANON_KEY");
+  if (!url || !anon) return response;
+  const supabase = createServerClient(url, anon, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list: CookieToSet[]) => {
@@ -20,9 +50,10 @@ export async function updateSession(request: NextRequest) {
     }
   });
   const { data: { user } } = await supabase.auth.getUser();
-  const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC.some((p) => path.startsWith(p));
-  if (!user && !isPublic) { const url = request.nextUrl.clone(); url.pathname = "/login"; return NextResponse.redirect(url); }
-  if (user && (path === "/login" || path === "/register")) { const url = request.nextUrl.clone(); url.pathname = "/dashboard"; return NextResponse.redirect(url); }
+  if (!user && !isPublic(path)) return toLogin(request);
+  if (user && !user.is_anonymous && (path === "/login" || path === "/register")) {
+    const u = request.nextUrl.clone(); u.pathname = "/dashboard"; u.search = "";
+    return NextResponse.redirect(u);
+  }
   return response;
 }

@@ -1,26 +1,47 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ClueList, type ClueRow } from "@/components/ClueList";
-import { Notice } from "@/components/Notice";
-import { friendlyError } from "@/lib/errors";
-import { createClient } from "@/lib/supabase/server";
+import { ClueList } from "@/components/ClueList";
+import { Badge, PageHeader, ProgressBar, pct } from "@/components/ui";
+import { getCtx } from "@/lib/server/auth/session";
+import { loadComparisons, loadCountries, loadRegions } from "@/lib/server/services/catalog";
+import { clueCards, countryOverview } from "@/lib/server/services/explore";
+
 export default async function Page({ params }: { params: { code: string } }) {
-  const sb = createClient();
-  const { data: c, error: ce } = await sb.from("countries").select("*").ilike("iso2", params.code).maybeSingle();
-  if (ce) return <Notice kind="error">{friendlyError(ce, "Az ország betöltése")}</Notice>;
+  const ctx = await getCtx();
+  const countries = await loadCountries(ctx.store);
+  const c = countries.find((x) => x.iso2.toLowerCase() === params.code.toLowerCase());
   if (!c) notFound();
-  const [clues, favs] = await Promise.all([
-    sb.from("clues").select("*, categories(name_hu), countries(name_hu), clue_images(id,url,alt_text,attribution)").eq("country_id", c.id).order("title"),
-    sb.from("favorites").select("clue_id")
+  const [{ clues, favorites }, regions, comparisons, overview, coverage] = await Promise.all([
+    clueCards(ctx, { country_id: c.id }), loadRegions(ctx.store, c.id), loadComparisons(ctx.store), countryOverview(ctx),
+    ctx.store.list("coverage_records", { where: { country_id: c.id }, order: [{ col: "checked_at", asc: false }], limit: 1 })
   ]);
-  const favIds = new Set(((favs.data ?? []) as { clue_id: string }[]).map((f) => f.clue_id));
+  const me = overview.find((o) => o.id === c.id);
+  const related = comparisons.filter((x) => x.country_a_id === c.id || x.country_b_id === c.id);
+  const nameOf = (id: string) => countries.find((x) => x.id === id)?.name_hu ?? "?";
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-semibold">{c.name_hu}</h1><p className="text-sm text-mute">{c.name_en} · {c.continent}</p></div>
-        <Link href={`/practice?country=${c.id}`} className="btn btn-primary">Gyakorlás indítása</Link></div>
-      <h2 className="font-semibold">Kapcsolódó tananyagok</h2>
-      {clues.error ? <Notice kind="error">{friendlyError(clues.error, "A tananyagok betöltése")}</Notice>
-        : <ClueList clues={(clues.data ?? []) as unknown as ClueRow[]} favoriteIds={favs.error ? undefined : favIds} emptyText="Ehhez az országhoz még nincs tananyag." />}
+      <PageHeader eyebrow={`${c.continent} · ${c.iso2}`} title={c.name_hu} description={c.name_en}
+        actions={<>{(me?.questions ?? 0) > 0 && <Link href={`/practice?mode=clue&countryIds=${c.id}`} className="btn btn-primary">Gyakorlás</Link>}
+          {regions.length > 0 && <Link href={`/practice?mode=region`} className="btn">Régiók gyakorlása</Link>}</>} />
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="card"><p className="text-xs uppercase tracking-wide text-mute">Tudásszinted</p><p className="mt-1 text-xl font-semibold">{me?.level ?? "nincs adat"}</p>
+          {me?.score != null && <div className="mt-2"><ProgressBar value={me.score} label="Tudásszint" /><p className="mt-1 text-xs text-mute">{pct(me.score)} · {me.answers} válasz</p></div>}</div>
+        <div className="card"><p className="text-xs uppercase tracking-wide text-mute">Jóváhagyott kérdések</p><p className="mt-1 text-xl font-semibold">{me?.questions ?? 0}</p>
+          {(me?.questions ?? 0) < 3 && <p className="mt-1 text-xs text-mute">Kevés kérdés – <Link href="/submit" className="text-brand">küldj be újat</Link>.</p>}</div>
+        <div className="card"><p className="text-xs uppercase tracking-wide text-mute">Street View lefedettség</p>
+          <p className="mt-1 text-xl font-semibold">{{ official: "Hivatalos", partial: "Részleges", none: "Nincs", unknown: "Nem ellenőrzött" }[c.coverage_status]}</p>
+          {coverage[0] && <p className="mt-1 text-xs text-mute">Módszer: {coverage[0].method}{coverage[0].notes ? ` · ${coverage[0].notes}` : ""}</p>}</div>
+      </div>
+      {related.length > 0 && (
+        <section className="card"><h2 className="mb-2 font-semibold">Gyakran összetévesztett országok</h2>
+          <div className="flex flex-wrap gap-2">{related.map((r) => { const other = r.country_a_id === c.id ? r.country_b_id : r.country_a_id; return <Link key={r.id} href={`/compare#${r.id}`} className="chip">{nameOf(other)} – {r.title}</Link>; })}</div></section>
+      )}
+      {regions.length > 0 && (
+        <section className="card"><h2 className="mb-2 font-semibold">Régiók ({regions.length})</h2>
+          <div className="flex flex-wrap gap-1.5">{regions.map((r) => <Badge key={r.id}>{r.name_hu}</Badge>)}</div></section>
+      )}
+      <section><h2 className="mb-3 font-semibold">Tananyagok</h2><ClueList clues={clues} favoriteIds={favorites} emptyText="Ehhez az országhoz még nincs tananyag." /></section>
       {(c.source_url || c.license) && <p className="break-words text-xs text-mute">Adatforrás: {c.source_url ?? "–"} · Licenc: {c.license ?? "–"}</p>}
-    </div>);
+    </div>
+  );
 }
