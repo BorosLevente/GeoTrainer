@@ -1,0 +1,16 @@
+# Architektúra
+- `app/` – útvonalak. Nyilvános: login, register, reset-password, update-password, auth/*. Védett: `app/(app)/*` (a layout ellenőrzi a munkamenetet). Új: `favorites/`, `loading.tsx`, `error.tsx` (általános hibaoldal, belső hibát nem mutat).
+- `middleware.ts` + `lib/supabase/middleware.ts` – munkamenet-frissítés, belépésre átirányítás (ez kezeli a lejárt munkamenetet navigációkor). Konfiguráció nélkül átengedi a kérést, a UI tájékoztatót mutat.
+- `lib/practice/` – tiszta üzleti logika, ez van tesztelve:
+  - `normalize.ts` szövegnormalizálás; `filters.ts` szűrés/keverés; `session.ts` munkamenet-állapotgép + `expectedCountryId` + `summarizeSaved`;
+  - `persistence.ts` **új**: válasz-sor összeállítás, idempotens mentés, munkamenet lezárása, `canAdvance` (csak mentett válasz után lehet továbblépni);
+  - `stats.ts` pontosság, idő, csoportosítás, `countryKey`/`countryStats` (többországos kérdések külön), összekevert párok.
+- `lib/errors.ts` **új** – adatbázis/hálózati hibák magyar, érthető üzenetre fordítása; nyers hibát nem ad vissza (a szándékos `[geo] …` RPC-üzenetek kivételével).
+- `lib/questions.ts` **új** – kérdés zod-validáció típusfüggő szabályokkal, normalizálás, RPC-payload, képfájl-ellenőrzés.
+- `lib/favorites.ts` **új** – kedvencek hozzáadása/eltávolítása (mockolható kliensfelülettel).
+- `lib/permissions.ts` – `canAccessAdmin`, `canReadPracticeData` (admin sem), `sanitizeProfileUpdate`.
+- `lib/supabase/require-admin.ts` **új** – szerveroldali adminellenőrzés az admin oldalhoz.
+- `lib/data.ts` – szerveroldali adatbetöltés a felhasználó tokenjével (RLS alatt); mostantól `{adat, error}` párt ad vissza.
+- `components/` – UI. `PracticeClient` (mentési állapotgéppel), `AdminCrud` (általános, legördülőkkel), `QuestionEditor` (összefüggő kérdésszerkesztő), `ImageUpload`, `FavoriteButton`, `FavoritesList`, `Notice`.
+- Adatírás útvonala: kliens → Supabase (PostgREST) a bejelentkezett felhasználó tokenjével → RLS/oszlopjogok. Összetett írás (kérdés + opciók + országok): egyetlen `admin_save_question` RPC = egy tranzakció.
+- Jogosultság: `profiles.role` + RLS (`is_admin()`), az admin oldal szerveren is ellenőriz, az írást az adatbázis is. **Service role kulcsot a kód nem használ** (tesztelve: `tests/security.test.ts`).

@@ -1,0 +1,14 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+:root { color-scheme: dark; }
+body { @apply bg-bg text-ink font-sans antialiased; }
+@layer components {
+  .card { @apply rounded-xl2 border border-line bg-panel p-5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-panel2 px-4 py-2 text-sm font-medium transition-colors hover:border-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50; }
+  .btn-primary { @apply border-transparent bg-brand text-slate-950 hover:bg-accent; }
+  .input { @apply w-full rounded-xl border border-line bg-bg px-3 py-2 text-sm placeholder:text-mute focus:border-brand focus:outline-none; }
+  .label { @apply mb-1 block text-sm text-mute; }
+  .err { @apply mt-1 text-xs text-bad; }
+  .chip { @apply rounded-full border border-line px-3 py-1 text-xs text-mute; }
+  .chip-on { @apply border-brand bg-brand/10 text-brand; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
