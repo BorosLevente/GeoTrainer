@@ -1,16 +1,45 @@
 # Architektúra
-- `app/` – útvonalak. Nyilvános: login, register, reset-password, update-password, auth/*. Védett: `app/(app)/*` (a layout ellenőrzi a munkamenetet). Új: `favorites/`, `loading.tsx`, `error.tsx` (általános hibaoldal, belső hibát nem mutat).
-- `middleware.ts` + `lib/supabase/middleware.ts` – munkamenet-frissítés, belépésre átirányítás (ez kezeli a lejárt munkamenetet navigációkor). Konfiguráció nélkül átengedi a kérést, a UI tájékoztatót mutat.
-- `lib/practice/` – tiszta üzleti logika, ez van tesztelve:
-  - `normalize.ts` szövegnormalizálás; `filters.ts` szűrés/keverés; `session.ts` munkamenet-állapotgép + `expectedCountryId` + `summarizeSaved`;
-  - `persistence.ts` **új**: válasz-sor összeállítás, idempotens mentés, munkamenet lezárása, `canAdvance` (csak mentett válasz után lehet továbblépni);
-  - `stats.ts` pontosság, idő, csoportosítás, `countryKey`/`countryStats` (többországos kérdések külön), összekevert párok.
-- `lib/errors.ts` **új** – adatbázis/hálózati hibák magyar, érthető üzenetre fordítása; nyers hibát nem ad vissza (a szándékos `[geo] …` RPC-üzenetek kivételével).
-- `lib/questions.ts` **új** – kérdés zod-validáció típusfüggő szabályokkal, normalizálás, RPC-payload, képfájl-ellenőrzés.
-- `lib/favorites.ts` **új** – kedvencek hozzáadása/eltávolítása (mockolható kliensfelülettel).
-- `lib/permissions.ts` – `canAccessAdmin`, `canReadPracticeData` (admin sem), `sanitizeProfileUpdate`.
-- `lib/supabase/require-admin.ts` **új** – szerveroldali adminellenőrzés az admin oldalhoz.
-- `lib/data.ts` – szerveroldali adatbetöltés a felhasználó tokenjével (RLS alatt); mostantól `{adat, error}` párt ad vissza.
-- `components/` – UI. `PracticeClient` (mentési állapotgéppel), `AdminCrud` (általános, legördülőkkel), `QuestionEditor` (összefüggő kérdésszerkesztő), `ImageUpload`, `FavoriteButton`, `FavoritesList`, `Notice`.
-- Adatírás útvonala: kliens → Supabase (PostgREST) a bejelentkezett felhasználó tokenjével → RLS/oszlopjogok. Összetett írás (kérdés + opciók + országok): egyetlen `admin_save_question` RPC = egy tranzakció.
-- Jogosultság: `profiles.role` + RLS (`is_admin()`), az admin oldal szerveren is ellenőriz, az írást az adatbázis is. **Service role kulcsot a kód nem használ** (tesztelve: `tests/security.test.ts`).
+
+## Rétegek
+```
+Böngésző (React kliens komponensek)
+   │  fetch /api/*  (JSON, Origin-ellenőrzés, rate limit)        szerverkomponensek (app/(app)/**/page.tsx)
+   ▼                                                                │
+app/api/**/route.ts  ── route() wrapper: getCtx, UUID-őr, hibaleképezés ┘
+   ▼
+lib/server/services/*   üzleti szabályok + jogosultság (requireViewer / requireModerator / requireAdmin …), audit
+   ▼
+lib/engine/*            tiszta, determinisztikus motorok (selection, srs, grading, distractors, analytics,
+                        gamification, moderation, education, recommendations) – I/O nélkül, egységtesztelve
+   ▼
+lib/server/store/*      DataStore interfész:  MemoryStore / FileStore (demo)  |  SupabaseStore (service role, server-only)
+   ▼
+.data/demo-db.json      vagy      Supabase Postgres (RLS: a kliens a válaszokat tartalmazó táblákhoz nem fér hozzá)
+```
+
+- **Hitelesítés:** demo módban saját (scrypt-jelszó, httpOnly `gt_session` süti, csak a token sha256-hash-e tárolódik); Supabase módban Supabase Auth (`@supabase/ssr` sütik), anonim bejelentkezés a vendégmódhoz. Mindkettő ugyanarra a `Viewer` objektumra képeződik le (`lib/server/auth/session.ts`).
+- **Middleware** (`lib/supabase/middleware.ts`): Edge-en fut, csak környezeti változókból dönti el a módot; védett oldalakat `/login?next=`-re irányít. A végleges jogosultság-ellenőrzés mindig a szolgáltatásrétegben történik.
+- **Mód** (`lib/server/config.ts`): `GEOTRAINER_DATA_MODE` vagy automatikus; Vercelen konfiguráció nélkül hibát ad (nincs csendes demo).
+- **Térkép:** saját d3-geo + TopoJSON (world-atlas 50m, dinamikus import) – kulcs nélkül működik. Street View: Google Maps JS API, csak kulccsal.
+- **AI:** `lib/server/ai/` – ellenőrzött tudásbázis-keresés (`knowledge.ts`) + Anthropic SDK (`assistant.ts`, `claude-opus-5-5`, alacsony effort, szerveroldali refusal-fallback). A forrásolt tények és a modell szövege külön mezőben jön vissza és külön jelenik meg.
+
+## Fontos könyvtárak
+| Útvonal | Tartalom |
+|---|---|
+| `app/(app)/` | védett oldalak: dashboard, practice, stats, challenges, map, countries, compare, lessons, favorites, assistant, classes, submit, submissions, moderation, admin, settings |
+| `app/api/` | 37 route handler (gyakorlás, kérdések, jelentések, osztályok, admin, me, auth/demo, assistant) |
+| `components/` | felület (practice, geo, stats, content, admin, classes, ui) |
+| `lib/engine/` | tiszta motorok |
+| `lib/server/` | szerveroldali réteg (`server-only`) |
+| `lib/seed/` | kurált kezdő tartalom + demo fiókok; `scripts/generate-seed-sql.ts` → `supabase/seed.sql` |
+| `supabase/migrations/` | 0001–0007 |
+| `tests/`, `e2e/` | Vitest, Playwright |
+
+## ADR-1: Szerveroldali értékelés (BFF) a böngészőből írt Supabase-gyakorlás helyett
+**Állapot:** elfogadva (Phase 3).
+**Kontextus:** a Phase 1.1 kliens a `questions` táblából a helyes választ is letöltötte, a böngészőben értékelt, és közvetlenül írta az `attempts` táblát. A specifikáció szerint a helyes válasz a válaszadásig nem lehet a kliensen, az eredmény nem lehet manipulálható, és az adaptív választás indoklását naplózni kell.
+**Döntés:** minden gyakorlási és tartalmi művelet Next.js route handlereken / szerverkomponenseken át fut; az adatréteg a `DataStore` interfész (demo: fájl, Supabase: service role). A 0007-es migráció a `questions`, `question_options`, `question_countries` táblákat és az `attempts`/`practice_sessions` írását elzárja az `authenticated` szereptől.
+**Következmények:** + a válasz nem szivárog, az értékelés és a statisztika hiteles, ugyanaz a kód fut demo és Supabase módban, a demo mód külső szolgáltatás nélkül kipróbálható. − A service-role kulcs a szerveren szükséges (csak `lib/server/`, teszt ellenőrzi); a jogosultság-ellenőrzés felelőssége a szolgáltatásrétegé (szolgáltatás-tesztek fedik), az RLS második védővonal.
+
+## ADR-2: Demo mód fájl-adatbázissal
+**Döntés:** Supabase-kulcsok nélkül a teljes alkalmazás helyi JSON-fájlon fut, a demo fiókok seedből jönnek. **Következmény:** azonnali kipróbálhatóság és E2E-tesztelhetőség Docker nélkül; éles használatra nem alkalmas (egy folyamat, nyilvános demo jelszavak) – Vercelen automatikusan nem kapcsol be.

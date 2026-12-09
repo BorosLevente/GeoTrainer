@@ -28,6 +28,10 @@ export function getModeInfo(): ModeInfo {
   if (forced === "supabase" && !sb.complete) {
     return { mode: "supabase", error: "GEOTRAINER_DATA_MODE=supabase, de a NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY nincs (helyesen) beállítva." };
   }
+  // Éles (Vercel) telepítésen a hiányzó Supabase-konfiguráció NEM eshet vissza csendben demo módra: a demo fiókok jelszavai nyilvánosak.
+  if (!sb.complete && !forced && val("VERCEL") === "1") {
+    return { mode: "supabase", error: "Hiányzó Supabase-konfiguráció ezen a telepítésen. Állítsd be a NEXT_PUBLIC_SUPABASE_URL / NEXT_PUBLIC_SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY változókat (docs/DEPLOYMENT_GUIDE.md)." };
+  }
   return { mode: sb.complete ? "supabase" : "demo", error: null };
 }
 export const isDemoMode = () => getModeInfo().mode === "demo";

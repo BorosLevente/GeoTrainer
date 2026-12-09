@@ -1,3 +1,5 @@
+> **Elavult (Phase 1.1 állapot).** Az aktuális információ: TEST_REPORT.md és KNOWN_ISSUES.md. Ez a fájl történeti referencia.
+
 # Fejlesztési állapot – Phase 1.1.1 (v0.2.1)
 
 ## Phase 1.1.1 – Bugfix & Stability (a gyakorlási munkamenetek mentése)

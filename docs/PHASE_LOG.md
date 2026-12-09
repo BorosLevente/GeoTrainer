@@ -1,0 +1,51 @@
+# Fázisnapló (Phase 0–10)
+
+Formátum fázisonként: elkészült · tesztelve · eredmény · hibák · blokkoló · következő. A tesztszámok a végső futás állapotát tükrözik (docs/TEST_REPORT.md).
+
+## Phase 0 – Audit és stabilizáció
+- **Elkészült:** a meglévő v0.2.1 (Next 14, Supabase-kliensből írt gyakorlás, 108 teszt) auditja; git-alapvonal (`58625a0`); architektúra-döntés: szerveroldali BFF (ADR-1).
+- **Hibák:** a kliens letöltötte a helyes választ és a böngészőben értékelt (specifikáció-ellenes); tartalom nem volt (üres adatbázis).
+- **Blokkoló:** nincs Docker → PGlite és demo fájl-adatbázis a helyi ellenőrzéshez.
+
+## Phase 1 – Alapplatform és prémium UI
+- **Elkészült:** sötét, reszponzív app-shell (csoportosított oldalsáv, mobil fiók, skip-link), UI-primitívek, i18n-szótárszerkezet (hu/en), nyitólap, auth-oldalak (e-mail/jelszó, Google, Discord, vendég, jelszó-visszaállítás), jogi piszkozatok, demo/vendég sáv, konfigurációs hibaüzenet.
+- **Tesztelve:** build, E2E nyitólap + átirányítás asztali és mobil nézetben, kézi böngészős ellenőrzés.
+
+## Phase 2 – Ország- és tartalommotor
+- **Elkészült:** 0007-es séma (státuszok, források, bizonyosság, régiók, lefedettség, Street View mezők); kurált seed (46 ország, ~180 forrásolt kérdés, tananyag, összehasonlítások); `seed.sql` generátor; Street View szolgáltató-adapter (Google + mock).
+- **Tesztelve:** PGlite migráció + seed (idempotens), státusz-megkötés.
+- **Blokkoló:** valódi Google-kulcs → mock mód; Street View-kérdés mock-ellenőrzéssel nem hagyható jóvá (szándékos).
+
+## Phase 3 – Gyakorlómotor
+- **Elkészült:** 8 mód (nyomok, összehasonlító, hibák ismétlése, villám, szabad válasz, régiók, térképes jelölés, Street View), napi kihívás, osztályfeladat; seedelt determinisztikus kör; szerveroldali értékelés; időkorlát, 50/50, magabiztosság, késleltetett visszajelzés; hibajelentés.
+- **Tesztelve:** 14 szolgáltatásteszt + E2E vendégkör + kézi kör a böngészőben.
+
+## Phase 4 – Tanulás és összehasonlítás
+- **Elkészült:** adaptív választó naplózott indokokkal (ismétlés-kerülés, gyenge ország, összekeverés, nehézség), SRS (7 doboz, tippelt helyes nem léptet), releváns válaszlehetőségek, ajánlások, összehasonlító oldal, tananyagok, kedvencek.
+- **Tesztelve:** 30 motorteszt (determinizmus, ≤40% esedékes, ismétlés vs. változatosság).
+
+## Phase 5 – Analitika
+- **Elkészült:** áttekintés, 7/30 napos összevetés, nap/hét/hónap trend, kategória/nehézség/mód, kalibráció, országonkénti tudásszint, összekeverési párok, tudástérkép (táblázatos nézettel).
+- **Tesztelve:** üres adatnál nincs kitalált szám; statisztika a tárolt válaszokból; 50 000 válasz ~0,5 s.
+
+## Phase 6 – Admin és közösségi tartalom
+- **Elkészült:** beküldés (licencengedély, duplikátumszűrés), moderációs sor ellenőrzőlistával, saját jóváhagyás tiltva, jelentések, admin CRUD (országok, régiók, kategóriák, tananyag, képek, összehasonlítás, lefedettség), szerepkezelés, beállítások, auditnapló.
+- **Tesztelve:** szolgáltatás- és E2E-teszt (beküldés → jóváhagyás); „vázlat soha nem kerül gyakorlásba”.
+
+## Phase 7 – Oktatás
+- **Elkészült:** osztály, meghívókód, feladatkiosztás, tanári eredménytábla, CSV-export (képletinjekció ellen védve), archiválás, tag eltávolítása.
+- **Tesztelve:** diák nem látja társait, kívülálló/idegen tanár nem fér hozzá (szolgáltatás + RLS + E2E csatlakozás).
+
+## Phase 8 – Játékosítás
+- **Elkészült:** XP (napi plafon, kérdésenként naponta egyszer), szintek, sorozat, 8 jelvény, napi kihívás, opt-in ranglista; mind kikapcsolható (felhasználó és admin).
+- **Tesztelve:** motor- és szolgáltatástesztek (pontcsalás-korlát, opt-in).
+
+## Phase 9 – AI tanulási asszisztens
+- **Elkészült:** ellenőrzött tudásbázis-keresés; Anthropic-adapter (`claude-opus-5-5`); kulcs nélkül vagy kikapcsolva szabályalapú mód; tény nélkül nincs modellhívás; a forrásolt tény és a modellszöveg külön blokkban.
+- **Tesztelve:** kiváltott modellhívóval (valódi API-hívás nélkül).
+- **Blokkoló:** `ANTHROPIC_API_KEY` hiányzik → valódi modellválasz nem tesztelt.
+
+## Phase 10 – Kiadásra készség
+- **Elkészült:** lint, typecheck, build, 96 egység/szolgáltatás/DB-teszt, 7 E2E; dokumentáció; Vercel-védőháló (nincs csendes demo mód).
+- **Blokkoló:** Supabase-projekt, OAuth-alkalmazások, Google Maps billing, Anthropic-kulcs, Vercel/domain – mind felhasználói fiókot igényel. Next.js főverzió-frissítés (audit) kiadás előtt.
+- **Következő:** docs/CONTINUATION_STATE.md.

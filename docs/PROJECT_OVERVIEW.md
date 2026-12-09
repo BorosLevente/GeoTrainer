@@ -1,3 +1,5 @@
+> **Elavult (Phase 1.1 állapot).** Az aktuális információ: ARCHITECTURE.md és GEOTRAINER_MASTER_SPECIFICATION.md. Ez a fájl történeti referencia.
+
 # Áttekintés
 GeoGuessr Trainer: magyar nyelvű tanulóalkalmazás országok, vizuális és közlekedési jellemzők gyakorlásához. Első felhasználók: egy diák és egy tanár, külön fiókkal és külön statisztikával; később publikus.
 

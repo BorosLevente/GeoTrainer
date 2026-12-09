@@ -1,3 +1,5 @@
+> **Elavult (Phase 1.1 állapot).** Az aktuális információ: ARCHITECTURE.md és GEOTRAINER_MASTER_SPECIFICATION.md. Ez a fájl történeti referencia.
+
 # Funkciók
 ## Phase 1 (megmaradt)
 Regisztráció, belépés, kilépés, jelszó-visszaállítás, védett oldalak, profilnév; dashboard; országlista (keresés, kontinens) és adatlap; tananyag-böngésző; gyakorlás (egy ország, összehasonlítás, véletlen; kategória/nehézség/darabszám/típus; képes, feleletválasztós, igaz-hamis, szöveges); eredményösszegzés; statisztikák (Recharts).

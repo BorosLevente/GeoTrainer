@@ -1,40 +1,42 @@
-# GeoGuessr Trainer
+# GeoTrainer
 
-Magyar nyelvű, sötét témájú GeoGuessr-tanuló webalkalmazás (Next.js 14 App Router, TypeScript, Tailwind, Supabase). Fázis: **Phase 1.1 – stabilizáció és integráció** (verzió 0.2.0).
+Magyar nyelvű, sötét témájú földrajzi felismerés-tréner: ellenőrzött, forrásolt kérdések, adaptív és ismétlés-kerülő gyakorlás, okos ismétlés, valós statisztikák, moderált közösségi tartalom, tanári osztályok, játékosítás és forrásokra korlátozott AI-asszisztens.
 
-> **Állapot röviden:** a kód lefordul, a 108 egységteszt, a typecheck és a lint a fejlesztői sandboxban sikeres, a migrationök pedig lefutottak helyi PostgreSQL 16-on. **Valódi Supabase-projekt ellen és böngészőben még nem lett kipróbálva.** Részletek: `docs/DEVELOPMENT_STATUS.md`.
+Next.js 14 (App Router) · TypeScript strict · Tailwind · Supabase (Postgres + Auth) vagy helyi demo mód · d3-geo · Recharts · Zod · Vitest · Playwright · Anthropic SDK
 
-## Előfeltételek
-- Node.js 20 LTS vagy újabb, npm
-- Ingyenes Supabase-fiók (supabase.com)
+## Gyors kezdés (külső szolgáltatás nélkül)
+```powershell
+npm install
+```
+```powershell
+Copy-Item .env.example .env.local
+```
+```powershell
+npm run dev
+```
+http://localhost:3000 – demo fiókok a /login oldal alján (részletek: [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)).
 
-## Telepítés (részletesen: `docs/SUPABASE_SETUP.md`)
-1. Csomagold ki a ZIP-et, és lépj a mappába: `cd geoguessr-trainer`
-2. `npm install`
-3. Hozz létre egy Supabase-projektet, és az **SQL Editorban** futtasd SORRENDBEN a `supabase/migrations/` mind az 5 fájlját: `0001_schema.sql`, `0002_rls.sql`, `0003_seed_categories.sql`, `0004_security_hardening.sql`, `0005_admin_questions_storage.sql`.
-   - Ha a projekten korábban csak a 0001–0003 futott, elég a 0004 és 0005 futtatása. A 0004 és 0005 újrafuttatható.
-4. `Copy-Item .env.example .env.local`, majd töltsd ki: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase › Project Settings › API). A service_role kulcsot **ne** add meg sehol.
-5. Supabase › Authentication › URL Configuration: Site URL = `http://localhost:3000`, Redirect URL = `http://localhost:3000/auth/callback`
-6. `npm run dev` → http://localhost:3000
-7. Regisztrálj (diák és tanár külön fiókkal). Admin kinevezése **csak** az SQL Editorból lehetséges (kliensről szándékosan nem):
-   `update public.profiles set role = 'admin' where id = '<USER-UUID>';` (az UUID az Authentication › Users listában van). A tanári fiók NEM kap automatikusan admin jogot.
-8. Ellenőrizd a Storage › `question-images` bucketet (lásd `docs/SUPABASE_SETUP.md`).
+## Mi működik most helyben
+Mind a 8 gyakorlási mód (a Street View kivételével kulcs nélkül), szerveroldali értékelés, adaptív választás és okos ismétlés, statisztikák és tudástérkép, országlapok, összehasonlítás, tananyagok, kedvencek, beküldés és moderáció, adminisztráció, osztályok és feladatok CSV-exporttal, XP/szint/jelvény/napi kihívás/ranglista, adatexport és fióktörlés, AI-asszisztens szabályalapú módban.
 
-## Parancsok
-| Parancs | Cél |
-|---|---|
-| `npm run dev` | fejlesztői szerver |
-| `npm run build` / `npm start` | éles build / futtatás |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | TypeScript-ellenőrzés |
-| `npm test` | Vitest egységtesztek (mockolt, nem igényel Supabase-t) |
-| `npm run test:integration` | valós Supabase elleni RLS-tesztek (külön teszt-projekt kell, lásd `docs/TESTING.md`) |
-
-## Tartalom
-Az országok és kérdések nincsenek előre feltöltve (nem találunk ki adatot). Az Adminisztráció felületen vehetők fel, ellenőrzött forrásból, forrás- és licencmezőkkel. Plonkit-import: Phase 2.
+## Állapot
+- ✔ lint · typecheck · build · 96 Vitest (motorok, szolgáltatások, biztonság, PGlite-migráció + RLS) · 7 Playwright E2E – [docs/TEST_REPORT.md](docs/TEST_REPORT.md)
+- Nem tesztelt (fiók kell): valódi Supabase, Google/Discord OAuth, Google Maps, valódi AI-modellhívás – [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md)
+- Kiadás előtt: Next.js főverzió-frissítés (npm audit), tartalomlektorálás, jogi szövegek.
 
 ## Dokumentáció
-`docs/PROJECT_OVERVIEW.md` · `ARCHITECTURE.md` · `DATABASE_SCHEMA.md` · `FEATURES.md` · `DESIGN_SYSTEM.md` · `SECURITY.md` · `SUPABASE_SETUP.md` · `TESTING.md` · `DEVELOPMENT_STATUS.md` · `CLAUDE_HANDOFF.md`
+| Dokumentum | Tartalom |
+|---|---|
+| [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md) | helyi telepítés, parancsok |
+| [docs/ENVIRONMENT_VARIABLES.md](docs/ENVIRONMENT_VARIABLES.md) | környezeti változók, titokkezelés |
+| [docs/DATABASE_SETUP.md](docs/DATABASE_SETUP.md) | Supabase: migrációk, seed, Auth, első admin |
+| [docs/OAUTH_SETUP.md](docs/OAUTH_SETUP.md) | Google és Discord bejelentkezés |
+| [docs/GOOGLE_MAPS_SETUP.md](docs/GOOGLE_MAPS_SETUP.md) | Street View, kulcskorlátozás, költségkeret |
+| [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) | Vercel, domain, éles adatbázis |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | rétegek, ADR-ek |
+| [docs/TEST_REPORT.md](docs/TEST_REPORT.md) · [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) | tesztek, korlátok |
+| [docs/PHASE_LOG.md](docs/PHASE_LOG.md) · [docs/CONTINUATION_STATE.md](docs/CONTINUATION_STATE.md) | fázisnapló, folytatás |
+| [docs/GEOTRAINER_MASTER_SPECIFICATION.md](docs/GEOTRAINER_MASTER_SPECIFICATION.md) · [docs/GEOTRAINER_DEVELOPMENT_ROADMAP.md](docs/GEOTRAINER_DEVELOPMENT_ROADMAP.md) · [docs/GEOTRAINER_CLAUDE_INSTRUCTIONS.md](docs/GEOTRAINER_CLAUDE_INSTRUCTIONS.md) | specifikáció |
 
-## Vercel
-Importáld a repót, és add meg a két `NEXT_PUBLIC_…` környezeti változót. A Supabase Auth URL-beállításokban add hozzá az éles domaint is.
+## Tartalom és jogok
+A kérdések saját megfogalmazású, nyilvános forrásokra (ISO 3166, UN M49, IANA Root Zone Database, Wikipédia-összesítések a nemzetközi gépjárműjelzésekről, hívószámokról és közlekedési oldalról) hivatkozó tények; más tanulóoldalak (pl. Plonkit) tartalmát nem másoljuk. A GeoTrainer független projekt, nem kapcsolódik a GeoGuessr AB-hez (a mappa- és csomagnév a korábbi munkanévből maradt).

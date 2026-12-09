@@ -1,3 +1,5 @@
+> **Elavult (Phase 1.1 állapot).** Az aktuális információ: DATABASE_SETUP.md. Ez a fájl történeti referencia.
+
 # Supabase beállítása
 
 ## 1. Projekt és kulcsok

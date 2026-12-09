@@ -1,3 +1,5 @@
+> **Elavult (Phase 1.1 állapot).** Az aktuális információ: ARCHITECTURE.md és GEOTRAINER_MASTER_SPECIFICATION.md. Ez a fájl történeti referencia.
+
 # Adatbázis
 Táblák: profiles, countries, categories, clues, clue_images, questions, question_countries (N:M), question_options, practice_sessions, attempts, favorites. Storage: `question-images` bucket.
 

@@ -1,3 +1,5 @@
+> **Elavult (Phase 1.1 állapot).** Az aktuális információ: CONTINUATION_STATE.md. Ez a fájl történeti referencia.
+
 # Átadási dokumentum (Phase 1.1.1 után)
 
 Ezt a dokumentumot és a ZIP-et együtt olvasva egy új Claude-fiók önállóan folytathatja a munkát.
