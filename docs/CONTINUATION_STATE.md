@@ -3,7 +3,7 @@
 **Utolsó frissítés:** 2026-12-09. Minden fázis (0–10) a helyben elvégezhető mértékig kész; a commitok a `git log`-ban.
 
 ## Kész és tesztelt
-Lásd docs/PHASE_LOG.md és docs/TEST_REPORT.md (lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 7/7 Playwright).
+Lásd docs/PHASE_LOG.md és docs/TEST_REPORT.md (lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 9/9 Playwright).
 
 ## Nyitott feladatok (prioritás szerint)
 1. ~~Next.js főverzió-frissítés~~ – kész (Next 16.5, `npm audit` 0).

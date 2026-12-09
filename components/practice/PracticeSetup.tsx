@@ -64,7 +64,8 @@ export function PracticeSetup({ countries, categories, regionCountries, mapsAvai
         <section aria-labelledby="modes-h">
           <h2 id="modes-h" className="sr-only">Gyakorlási módok</h2>
           <div className="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Gyakorlási mód">
-            {MODE_INFO.map((m) => {
+            {/* Google Maps-kulcs nélkül a Street View mód nem jelenik meg (a felhasználónak nem kell tudnia a kulcsról) */}
+            {MODE_INFO.filter((m) => !m.needsMaps || mapsAvailable).map((m) => {
               const Icon = ICONS[m.icon as keyof typeof ICONS] ?? Search;
               const disabled = m.needsMaps && !mapsAvailable;
               const on = mode === m.key;

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const FEATURES = [
   { icon: Brain, title: "Okos ismétlés", text: "A rendszer a hibáidból tanul: az elrontott és tippelt kérdések időzítve térnek vissza, ismétlődés nélkül." },
-  { icon: Map, title: "8 gyakorlási mód", text: "Nyomok, összehasonlítás, villámkérdés, szabad válasz, régiók, térképes jelölés, hibák ismétlése és Street View." },
+  { icon: Map, title: "7 gyakorlási mód", text: "Nyomok, összehasonlítás, villámkérdés, szabad válasz, régiók, térképes jelölés és a hibák ismétlése." },
   { icon: BarChart3, title: "Valódi statisztikák", text: "Pontosság országonként, régiónként, kategóriánként; összekeverési párok, magabiztosság és fejlődési trend." },
   { icon: ShieldCheck, title: "Ellenőrzött tartalom", text: "Minden kérdés moderáláson megy át, forrással és bizonyossági szinttel. Nincs kitalált „tipp”." },
   { icon: GraduationCap, title: "Tanároknak", text: "Osztályok meghívókóddal, feladatkiosztás, eredmények és CSV-export – adatvédelmi korlátokkal." },

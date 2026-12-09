@@ -28,3 +28,18 @@ test("vendég gyakorlás: kör indítása, szerveroldali visszajelzés, összes�
   await expect(page.getByText("kör vége")).toBeVisible();
   await expect(page.getByText(/\/ 3/)).toBeVisible();
 });
+
+test("vendégként minden fő oldal hiba nélkül betölt (ország-adatlap, tananyagok is)", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Folytatás vendégként" }).click();
+  await expect(page).toHaveURL(/\/practice/);
+  for (const p of ["/dashboard", "/countries", "/countries/hu", "/lessons", "/compare", "/map", "/favorites", "/stats", "/challenges", "/classes", "/assistant", "/settings"]) {
+    await page.goto(p);
+    await expect(page.getByRole("heading", { level: 1 }), p).toBeVisible();
+    await expect(page.getByText("Váratlan hiba"), p).toHaveCount(0);
+  }
+  // kedvenc-gomb az ország-adatlapon (kliens-komponens szerveroldali listában)
+  await page.goto("/countries/hu");
+  await page.getByRole("button", { name: "Hozzáadás a kedvencekhez" }).first().click();
+  await expect(page.getByRole("button", { name: "Eltávolítás a kedvencekből" }).first()).toBeVisible();
+});

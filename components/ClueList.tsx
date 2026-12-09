@@ -7,6 +7,7 @@ export interface ClueCard {
   category: { name_hu: string } | null; country: { name_hu: string; iso2: string } | null;
   images: { id: string; url: string; alt_text: string; attribution: string | null; license: string | null }[];
 }
+// Szerver- és kliensoldalon is használt: szerverről hívva nem adhat át függvényt (onChange) a kliens-komponensnek.
 const diff = ["", "Könnyű", "Közepes", "Nehéz"];
 
 export function ClueList({ clues, favoriteIds, onFavoriteChange, emptyText }: { clues: ClueCard[]; favoriteIds?: ReadonlySet<string>; onFavoriteChange?: (clueId: string, isFavorite: boolean) => void; emptyText?: string }) {
@@ -19,7 +20,7 @@ export function ClueList({ clues, favoriteIds, onFavoriteChange, emptyText }: { 
             {c.country && <Link href={`/countries/${c.country.iso2.toLowerCase()}`} className="chip">{c.country.name_hu}</Link>}
             {c.category && <span className="chip">{c.category.name_hu}</span>}<span className="chip">{diff[c.difficulty]}</span>
           </div>
-          {favoriteIds && <FavoriteButton clueId={c.id} initial={favoriteIds.has(c.id)} onChange={(v) => onFavoriteChange?.(c.id, v)} />}
+          {favoriteIds && <FavoriteButton clueId={c.id} initial={favoriteIds.has(c.id)} onChange={onFavoriteChange ? (v) => onFavoriteChange(c.id, v) : undefined} />}
         </div>
         <h3 className="font-semibold">{c.title}</h3><p className="text-sm text-mute">{c.description}</p>
         {c.tips && <p className="rounded-xl bg-bg p-3 text-sm">Felismerési tipp: {c.tips}</p>}

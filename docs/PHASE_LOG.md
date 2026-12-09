@@ -54,3 +54,9 @@ Formátum fázisonként: elkészült · tesztelve · eredmény · hibák · blok
 - **Elkészült:** Next 14.2 → 16.5, React 18 → 19, Zod 3 → 4, @hookform/resolvers 5, @supabase/ssr legújabb, ESLint 9 (flat config, `eslint .`), Vitest 5 / Vite 8. Aszinkron `cookies()`, `params`, `searchParams`; `middleware.ts` → `proxy.ts`; React 19 lint-szabályok miatt a gyakorló és az oldalsáv effektusai renderelés közbeni állapot-igazításra / aszinkron callbackre írva át; Turbopack gyökér rögzítve, a demo-adatbázis útvonala kizárva a teljes projekt nyomkövetéséből.
 - **Tesztelve:** lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 7/7 Playwright (kétszer egymás után), `npm audit` 0.
 - **Hiba (teszt):** az E2E vendégkör szabad szöveges kérdésnél nem válaszolt – a teszt most minden kérdéstípust kezel.
+
+## Javítás – ország-adatlap és tananyagok hiba (2026-12-09)
+- **Hiba:** az ország-adatlap és a Tananyagok oldal „Váratlan hiba” üzenettel állt le: a szerveroldali `ClueList` függvényt (`onChange`) adott át a kliensoldali kedvenc-gombnak, amit a Next nem enged. A demo E2E nem nyitott meg ilyen oldalt, ezért nem jött elő.
+- **Javítás:** `onChange` csak akkor kerül átadásra, ha van kezelő (`components/ClueList.tsx`). Új E2E-teszt vendégként 12 fő oldalt és a kedvenc-gombot ellenőrzi (javítás nélkül elbukik).
+- **Google Maps nélkül** a Street View gyakorlási mód nem jelenik meg; a nyitólap 7 módot ír.
+- **Tesztelve:** lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 9/9 Playwright; helyben a valódi Supabase-adatbázissal vendégként 16 oldal hiba nélkül.
