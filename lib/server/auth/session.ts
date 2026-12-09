@@ -9,20 +9,20 @@ import { demoResolve, SESSION_DAYS } from "./demo";
 
 export const DEMO_COOKIE = "gt_session";
 
-export function setDemoCookie(token: string) {
-  cookies().set(DEMO_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" && process.env.GEOTRAINER_INSECURE_COOKIES !== "true", path: "/", maxAge: SESSION_DAYS * 86_400 });
+export async function setDemoCookie(token: string) {
+  (await cookies()).set(DEMO_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" && process.env.GEOTRAINER_INSECURE_COOKIES !== "true", path: "/", maxAge: SESSION_DAYS * 86_400 });
 }
-export function clearDemoCookie() { cookies().delete(DEMO_COOKIE); }
-export const demoToken = () => cookies().get(DEMO_COOKIE)?.value;
+export async function clearDemoCookie() { (await cookies()).delete(DEMO_COOKIE); }
+export const demoToken = async () => (await cookies()).get(DEMO_COOKIE)?.value;
 
 /** A bejelentkezett felhasználó (vendég is). A jogosultságok MINDIG az adatbázisból jönnek. */
 export async function getViewer(): Promise<Viewer | null> {
   const store = getStore();
   if (getModeInfo().mode === "demo") {
-    const s = await demoResolve(store, demoToken(), new Date());
+    const s = await demoResolve(store, await demoToken(), new Date());
     return s ? loadViewer(store, s.userId, s.email) : null;
   }
-  const sb = createSupabaseServerClient();
+  const sb = await createSupabaseServerClient();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return null;
   let viewer = await loadViewer(store, user.id, user.email ?? null);

@@ -6,10 +6,10 @@
 Lásd docs/PHASE_LOG.md és docs/TEST_REPORT.md (lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 7/7 Playwright).
 
 ## Nyitott feladatok (prioritás szerint)
-1. **Next.js főverzió-frissítés** (npm audit kritikus/magas) – külön ágon; `cookies()`/`headers()`/`params` aszinkron átírás; utána teljes teszt + E2E.
+1. ~~Next.js főverzió-frissítés~~ – kész (Next 16.5, `npm audit` 0).
 2. **Valódi Supabase-ellenőrzés** a felhasználó által létrehozott teszt-projekten: migrációk + `seed.sql`, regisztráció, vendég → fiók, gyakorlás, moderáció, osztály, fióktörlés. `SupabaseStore`-hibák javítása.
 3. `tests-integration/rls.integration.test.ts` frissítése a 0007-es sémára.
-4. Lapszintű 404 valódi 404-es státusszal (jogosultság a middleware-ben vagy szűkebb loading-határ).
+4. Lapszintű 404 valódi 404-es státusszal (jogosultság a proxy-ban vagy szűkebb loading-határ).
 5. Megosztott rate limit (Redis) éles, több példányos futáshoz.
 6. Angol felület: a komponensek szövegeinek kiszervezése a `lib/i18n` szótárba.
 7. Tartalom: lektorálás, licencelt képek, moderátor által felvett Street View-helyszínek.

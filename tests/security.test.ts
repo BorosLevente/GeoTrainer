@@ -82,7 +82,7 @@ describe("migrationök statikus ellenőrzése (NEM helyettesíti a valós RLS-te
 });
 
 describe("titokvédelem a kódban", () => {
-  const files = ["app", "components", "lib", "middleware.ts", "types"].flatMap((p) => { const full = path.join(root, p); return statSync(full).isDirectory() ? walk(full) : [full]; });
+  const files = ["app", "components", "lib", "proxy.ts", "types"].flatMap((p) => { const full = path.join(root, p); return statSync(full).isDirectory() ? walk(full) : [full]; });
   const rel = (f: string) => path.relative(root, f).split(path.sep).join("/");
   /** A service-role kulcs csak szerveroldali modulban fordulhat elő (lib/server: „server-only”; a middleware Edge-en fut, csak a meglétét vizsgálja). */
   const SERVICE_ROLE_ALLOWED = /^(lib\/server\/|lib\/supabase\/middleware\.ts$)/;

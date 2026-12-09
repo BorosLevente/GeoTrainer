@@ -13,7 +13,8 @@ import { adminList, getSettings, isAdminTable, listAudit, listUsers } from "@/li
 export const metadata = { title: "Adminisztráció" };
 const TABS = [{ k: "overview", label: "Áttekintés" }, { k: "users", label: "Felhasználók" }, ...Object.entries(TABLE_FIELDS).map(([k, v]) => ({ k, label: v.title })), { k: "settings", label: "Beállítások" }, { k: "audit", label: "Napló" }];
 
-export default async function Page({ searchParams }: { searchParams: { tab?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ tab?: string }> }) {
+  const searchParams = await props.searchParams;
   const ctx = await getCtx();
   if (!isAdmin(ctx.viewer)) notFound();
   const tab = TABS.some((t) => t.k === searchParams.tab) ? searchParams.tab! : "overview";

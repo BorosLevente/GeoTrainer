@@ -18,14 +18,14 @@ export const countrySchema = z.object({
   iso2: z.string().regex(/^[A-Za-z]{2}$/, "Az ISO-kód pontosan 2 betű (pl. HU)"),
   name_hu: z.string().trim().min(1, "A magyar név kötelező"),
   name_en: z.string().trim().min(1, "Az angol név kötelező"),
-  continent: z.enum(CONTINENTS, { errorMap: () => ({ message: "Válassz kontinenst" }) }),
+  continent: z.enum(CONTINENTS, { message: "Válassz kontinenst" }),
   source_url: optUrl, license: optText
 });
 export const categorySchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/, "Az azonosító csak kisbetűt, számot és kötőjelet tartalmazhat"),
   name_hu: z.string().trim().min(1, "A név kötelező"), description: optText
 });
-const difficulty = z.number({ invalid_type_error: "A nehézség 1–3 közötti szám" }).int().min(1, "A nehézség 1–3 lehet").max(3, "A nehézség 1–3 lehet");
+const difficulty = z.number({ message: "A nehézség 1–3 közötti szám" }).int().min(1, "A nehézség 1–3 lehet").max(3, "A nehézség 1–3 lehet");
 export const clueSchema = z.object({
   title: z.string().trim().min(1, "A cím kötelező"),
   country_id: z.string().uuid("Válassz országot"),

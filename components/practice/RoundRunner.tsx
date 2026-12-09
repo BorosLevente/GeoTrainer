@@ -33,9 +33,11 @@ export function RoundRunner({ initial, note, mapsKey, countries }: Props) {
   const [text, setText] = useState("");
   const [mapPick, setMapPick] = useState<string | null>(null);
   const [summary, setSummary] = useState<RoundSummary | null>(null);
-  const [left, setLeft] = useState<number | null>(null);
+  const timeLimitFor = (i: number) => { const it = round.items[i]; return it && !it.feedback && round.timeLimitS ? round.timeLimitS : null; };
+  const [left, setLeft] = useState<number | null>(() => timeLimitFor(idx));
   const [reportOpen, setReportOpen] = useState(false);
-  const startedAt = useRef(performance.now());
+  const startedAt = useRef(0);
+  const finishing = useRef(false);
   const item: RoundItemView | undefined = round.items[idx];
   const deferFeedback = round.settings.feedback === "end";
   const askConfidence = !!round.settings.confidence;
@@ -43,11 +45,13 @@ export function RoundRunner({ initial, note, mapsKey, countries }: Props) {
   const iso2ToId = useMemo(() => new Map(countries.map((c) => [c.iso2, c.id])), [countries]);
   const idToIso2 = useMemo(() => new Map(countries.map((c) => [c.id, c.iso2])), [countries]);
 
-  // kérdésváltáskor: időmérés és időkorlát újraindítása
-  useEffect(() => {
-    startedAt.current = performance.now(); setPending(null); setText(""); setMapPick(null); setError(null); setReportOpen(false);
-    setLeft(item && !item.feedback && round.timeLimitS ? round.timeLimitS : null);
-  }, [idx, item, round.timeLimitS]);
+  // kérdésváltáskor: a kérdéshez tartozó állapot visszaállítása (renderelés közbeni igazítás, nem effektus)
+  const [shownIdx, setShownIdx] = useState(idx);
+  if (shownIdx !== idx) {
+    setShownIdx(idx); setPending(null); setText(""); setMapPick(null); setError(null); setReportOpen(false); setLeft(timeLimitFor(idx));
+  }
+  // időmérés újraindítása (ref – nem okoz újrarenderelést)
+  useEffect(() => { startedAt.current = performance.now(); }, [idx]);
 
   const submit = useCallback(async (answer: Answer, confidence: number | null = null) => {
     if (!item || item.feedback || busy) return;
@@ -65,23 +69,20 @@ export function RoundRunner({ initial, note, mapsKey, countries }: Props) {
 
   // visszaszámlálás
   useEffect(() => {
-    if (left === null || !item || item.feedback) return;
-    if (left <= 0) { void submit({ kind: "timeout" }); return; }
-    const t = setTimeout(() => setLeft((l) => (l === null ? null : l - 1)), 1000);
+    if (left === null || left <= 0 || !item || item.feedback) return;
+    const t = setTimeout(() => { setLeft(left - 1); if (left - 1 <= 0) void submit({ kind: "timeout" }); }, 1000);
     return () => clearTimeout(t);
   }, [left, item, submit]);
 
-  const finish = useCallback(async () => {
-    setBusy(true);
-    try { setSummary(await api<RoundSummary>(`/api/practice/rounds/${round.id}/finish`, { body: {} })); setRound((p) => ({ ...p, finished: true })); router.refresh(); }
-    catch (e) { setError(errorText(e)); }
-    setBusy(false);
-  }, [round.id, router]);
-
-  useEffect(() => { if (done && !round.finished && !summary && !busy) void finish(); }, [done, round.finished, summary, busy, finish]);
+  // a kör végén lezárás és összesítő (a lezárás végpontja idempotens, a már lezárt körre is az összesítőt adja)
   useEffect(() => {
-    if (done && round.finished && !summary) api<RoundSummary>(`/api/practice/rounds/${round.id}/finish`, { body: {} }).then(setSummary).catch(() => null);
-  }, [done, round.finished, summary, round.id]);
+    if (!done || summary || finishing.current) return;
+    finishing.current = true;
+    const wasFinished = round.finished;
+    api<RoundSummary>(`/api/practice/rounds/${round.id}/finish`, { body: {} })
+      .then((s) => { setSummary(s); if (!wasFinished) { setRound((p) => ({ ...p, finished: true })); router.refresh(); } })
+      .catch((e) => { setError(errorText(e)); finishing.current = false; });
+  }, [done, summary, round.finished, round.id, router]);
 
   // billentyűzet: 1–4 választás, Enter: tovább
   useEffect(() => {

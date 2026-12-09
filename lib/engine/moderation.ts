@@ -9,7 +9,7 @@ import type { QuestionStatus } from "@/types/domain";
 const url = z.string().trim().url("Érvénytelen URL (http:// vagy https://)").refine((u) => /^https?:\/\//i.test(u), "Csak http(s) URL engedélyezett");
 
 export const questionDraftSchema = z.object({
-  type: z.enum(["country", "multiple_choice", "true_false", "text", "region"], { errorMap: () => ({ message: "Válassz kérdéstípust" }) }),
+  type: z.enum(["country", "multiple_choice", "true_false", "text", "region"], { message: "Válassz kérdéstípust" }),
   prompt: z.string().trim().min(10, "A kérdés legalább 10 karakter").max(500, "Legfeljebb 500 karakter"),
   category_id: z.string().uuid("Válassz kategóriát"),
   difficulty: z.number().int().min(1).max(3),
@@ -28,7 +28,7 @@ export const questionDraftSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(40)).max(10).default([]),
   license_grant: z.boolean().default(false)
 }).superRefine((q, ctx) => {
-  const err = (path: string, message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
+  const err = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
   if (q.type === "country" && q.country_ids.length !== 1) err("country_ids", "Ország-kérdéshez pontosan egy helyes ország kell");
   if (q.type !== "country" && q.type !== "region" && q.country_ids.length < 1) err("country_ids", "Legalább egy kapcsolódó ország kötelező");
   if (q.type === "region") {

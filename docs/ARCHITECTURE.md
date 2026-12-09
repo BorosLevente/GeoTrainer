@@ -18,7 +18,7 @@ lib/server/store/*      DataStore interfész:  MemoryStore / FileStore (demo)  |
 ```
 
 - **Hitelesítés:** demo módban saját (scrypt-jelszó, httpOnly `gt_session` süti, csak a token sha256-hash-e tárolódik); Supabase módban Supabase Auth (`@supabase/ssr` sütik), anonim bejelentkezés a vendégmódhoz. Mindkettő ugyanarra a `Viewer` objektumra képeződik le (`lib/server/auth/session.ts`).
-- **Middleware** (`lib/supabase/middleware.ts`): Edge-en fut, csak környezeti változókból dönti el a módot; védett oldalakat `/login?next=`-re irányít. A végleges jogosultság-ellenőrzés mindig a szolgáltatásrétegben történik.
+- **Proxy** (`proxy.ts` → `lib/supabase/middleware.ts`; Next 16-ban a middleware neve proxy, Node.js futtatókörnyezetben): csak környezeti változókból dönti el a módot, a Supabase-munkamenetet frissíti; védett oldalakat `/login?next=`-re irányít. A végleges jogosultság-ellenőrzés mindig a szolgáltatásrétegben történik.
 - **Mód** (`lib/server/config.ts`): `GEOTRAINER_DATA_MODE` vagy automatikus; Vercelen konfiguráció nélkül hibát ad (nincs csendes demo).
 - **Térkép:** saját d3-geo + TopoJSON (world-atlas 50m, dinamikus import) – kulcs nélkül működik. Street View: Google Maps JS API, csak kulccsal.
 - **AI:** `lib/server/ai/` – ellenőrzött tudásbázis-keresés (`knowledge.ts`) + Anthropic SDK (`assistant.ts`, `claude-opus-5-5`, alacsony effort, szerveroldali refusal-fallback). A forrásolt tények és a modell szövege külön mezőben jön vissza és külön jelenik meg.

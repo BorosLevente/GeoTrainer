@@ -15,11 +15,11 @@ export const POST = route(async (ctx, req) => {
   if (isDemoMode()) {
     await ctx.store.remove("demo_accounts", { id: v.id });
     await ctx.store.remove("profiles", { id: v.id });
-    clearDemoCookie();
+    await clearDemoCookie();
   } else {
     const { error } = await adminClient().auth.admin.deleteUser(v.id);
     if (error) throw error;
-    await createClient().auth.signOut();
+    await (await createClient()).auth.signOut();
   }
   return { ok: true };
 }, { limit: [3, 60_000] });

@@ -7,7 +7,8 @@ import { getRound } from "@/lib/server/services/practice";
 
 export const metadata = { title: "Gyakorlási kör" };
 
-export default async function Page({ params, searchParams }: { params: { id: string }; searchParams: { note?: string } }) {
+export default async function Page(props: { params: Promise<{ id: string }>; searchParams: Promise<{ note?: string }> }) {
+  const [params, searchParams] = await Promise.all([props.params, props.searchParams]);
   const ctx = await getCtx();
   const [round, countries] = await Promise.all([orNotFound(getRound(ctx, params.id)), loadCountries(ctx.store)]);
   return (

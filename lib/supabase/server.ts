@@ -4,8 +4,8 @@ type CookieToSet = { name: string; value: string; options: CookieOptions };
 import { cookies } from "next/headers";
 import { supabaseAnonKey, supabaseUrl } from "./env";
 
-export function createClient() {
-  const store = cookies();
+export async function createClient() {
+  const store = await cookies();
   return createServerClient(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll: () => store.getAll(),

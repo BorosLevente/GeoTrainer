@@ -8,6 +8,6 @@ export const POST = route(async (ctx) => {
   if (!isDemoMode()) throw new AppError(404, "Nem elérhető.");
   if (ctx.viewer) return { ok: true };
   const { token } = await demoGuest(ctx.store, ctx.now);
-  setDemoCookie(token);
+  await setDemoCookie(token);
   return { ok: true };
 }, { limit: [5, 60_000] });

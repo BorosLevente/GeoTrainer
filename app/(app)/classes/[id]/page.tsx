@@ -8,7 +8,8 @@ import { loadCategories, loadCountries } from "@/lib/server/services/catalog";
 import { classDetail } from "@/lib/server/services/education";
 
 export const metadata = { title: "Osztály" };
-export default async function Page({ params }: { params: { id: string } }) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getCtx();
   const d = await orNotFound(classDetail(ctx, params.id));
   if (d.role === "student") {

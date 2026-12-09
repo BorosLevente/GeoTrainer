@@ -7,6 +7,6 @@ import { readJson, route } from "@/lib/server/http";
 export const POST = route(async (ctx, req) => {
   if (!isDemoMode()) throw new AppError(404, "Nem elérhető.");
   const { token } = await demoLogin(ctx.store, await readJson(req), ctx.now);
-  setDemoCookie(token);
+  await setDemoCookie(token);
   return { ok: true };
 }, { limit: [10, 60_000] });

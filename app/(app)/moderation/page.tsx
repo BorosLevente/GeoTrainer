@@ -16,7 +16,8 @@ const TABS = [
 ];
 const REASON: Record<string, string> = { incorrect: "Hibás", ambiguous: "Nem egyértelmű", license: "Licenc", duplicate: "Duplikátum", abuse: "Visszaélés", other: "Egyéb" };
 
-export default async function Page({ searchParams }: { searchParams: { tab?: string; q?: string } }) {
+export default async function Page(props: { searchParams: Promise<{ tab?: string; q?: string }> }) {
+  const searchParams = await props.searchParams;
   const ctx = await getCtx();
   if (!isModerator(ctx.viewer)) notFound();
   const tab = TABS.some((t) => t.k === searchParams.tab) ? searchParams.tab! : "pending_review";

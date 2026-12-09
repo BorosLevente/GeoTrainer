@@ -8,7 +8,8 @@ export const metadata = { title: "Gyakorlás" };
 
 const list = (v: string | undefined) => (v ? v.split(",").filter(Boolean).slice(0, 60) : []);
 
-export default async function Page({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function Page(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams;
   const ctx = await getCtx();
   const [countries, categories, regions, counts] = await Promise.all([loadCountries(ctx.store), loadCategories(ctx.store), loadRegions(ctx.store), approvedCountsByCountry(ctx.store)]);
   const regionCountryIds = [...new Set(regions.map((r) => r.country_id))];

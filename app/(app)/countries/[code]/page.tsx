@@ -6,7 +6,8 @@ import { getCtx } from "@/lib/server/auth/session";
 import { loadComparisons, loadCountries, loadRegions } from "@/lib/server/services/catalog";
 import { clueCards, countryOverview } from "@/lib/server/services/explore";
 
-export default async function Page({ params }: { params: { code: string } }) {
+export default async function Page(props: { params: Promise<{ code: string }> }) {
+  const params = await props.params;
   const ctx = await getCtx();
   const countries = await loadCountries(ctx.store);
   const c = countries.find((x) => x.iso2.toLowerCase() === params.code.toLowerCase());

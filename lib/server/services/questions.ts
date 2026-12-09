@@ -81,7 +81,7 @@ export async function saveQuestion(ctx: Ctx, raw: unknown, id?: string): Promise
 export const transitionSchema = z.object({
   action: z.enum(["submit", "approve", "reject", "archive", "restore", "withdraw"]),
   note: z.string().trim().max(1000).optional(),
-  checklist: z.record(z.boolean()).optional()
+  checklist: z.record(z.string(), z.boolean()).optional()
 });
 
 export async function transitionQuestion(ctx: Ctx, id: string, raw: unknown): Promise<{ status: QuestionStatus }> {

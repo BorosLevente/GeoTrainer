@@ -36,7 +36,7 @@ export function getModeInfo(): ModeInfo {
 }
 export const isDemoMode = () => getModeInfo().mode === "demo";
 
-export const demoDbFile = () => path.resolve(process.cwd(), val("GEOTRAINER_DEMO_DB") || ".data/demo-db.json");
+export const demoDbFile = () => path.resolve(/*turbopackIgnore: true*/ process.cwd(), val("GEOTRAINER_DEMO_DB") || ".data/demo-db.json");
 
 export function mapsConfig() {
   const browserKey = val("NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY"), serverKey = val("GOOGLE_MAPS_SERVER_KEY");

@@ -1,6 +1,6 @@
 # Tesztjelentés
 
-Környezet: Windows 11, Node 24.15, npm; Docker nincs. Dátum: 2026-12-09. Az alábbi eredmények ténylegesen lefutott parancsokból származnak.
+Környezet: Windows 11, Node 24.15, npm; Next 16.5 / React 19 / Vitest 5; Docker nincs. Dátum: 2026-12-09 (a Next 16 frissítés után újrafuttatva). Az alábbi eredmények ténylegesen lefutott parancsokból származnak.
 
 ## Összefoglaló
 | Ellenőrzés | Parancs | Eredmény |

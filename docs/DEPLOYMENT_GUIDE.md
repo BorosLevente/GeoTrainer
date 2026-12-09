@@ -3,7 +3,7 @@
 > Állapot: **nem volt élesítve**. Az éles publikálás, domain-vásárlás és fizetős csomagok aktiválása a te döntésed és műveleted. Az alábbi lista a szükséges lépéseket rögzíti.
 
 ## Kiadás előtti kötelező teendők
-1. **Next.js frissítése.** A jelenlegi `next@14.2.15`-re az `npm audit` kritikus/magas besorolású figyelmeztetéseket ad (Image Optimizer DoS, RSC cache poisoning, rewrites SSRF), és a `zod`/`postcss` csomagokra is van figyelmeztetés. A javítás főverzió-váltás (Next 15/16 – breaking: aszinkron `cookies()`/`params`), ezért külön, tesztelt lépésként kell elvégezni (docs/KNOWN_ISSUES.md).
+1. ~~Next.js frissítése~~ – kész: Next 16.5 / React 19, `npm audit`: 0 sebezhetőség (2026-12-09).
 2. A seed-tartalom emberi lektorálása; a jogi oldalak (`/legal/privacy`, `/legal/terms`) véglegesítése jogász bevonásával (jelenleg PISZKOZAT felirattal).
 3. A `tests-integration/` frissítése a 0007-es sémára, és futtatása egy külön Supabase teszt-projekt ellen.
 

@@ -14,10 +14,11 @@ type Handler = (ctx: Ctx, req: NextRequest, params: Params) => Promise<unknown>;
  * rate limit, és hibák magyar, belső részletektől mentes JSON-válasszá alakítása.
  */
 export function route(fn: Handler, opts: { limit?: [number, number] } = {}) {
-  return async (req: NextRequest, { params }: { params: Params }) => {
+  return async (req: NextRequest, { params: paramsPromise }: { params: Promise<Params> }) => {
     try {
+      const params: Params = (await paramsPromise) ?? {};
       // útvonal-azonosítók: csak UUID (különben 404; így az adatbázis sosem kap formátumhibás azonosítót)
-      for (const k of ["id", "userId"]) if (params?.[k] !== undefined && !UUID.test(params[k])) throw notFound();
+      for (const k of ["id", "userId"]) if (params[k] !== undefined && !UUID.test(params[k])) throw notFound();
       if (req.method !== "GET" && req.method !== "HEAD") {
         const origin = req.headers.get("origin");
         if (origin && origin !== req.nextUrl.origin) throw new AppError(403, "Érvénytelen kérés-eredet.", "bad_origin");
@@ -29,7 +30,7 @@ export function route(fn: Handler, opts: { limit?: [number, number] } = {}) {
         const who = ctx.viewer?.id ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "anon";
         rateLimit(`${req.nextUrl.pathname}:${who}`, opts.limit[0], opts.limit[1]);
       }
-      const out = await fn(ctx, req, params ?? {});
+      const out = await fn(ctx, req, params);
       if (out instanceof Response) return out;
       return NextResponse.json(out ?? { ok: true });
     } catch (e) {

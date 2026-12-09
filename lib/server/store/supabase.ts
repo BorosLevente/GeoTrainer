@@ -2,6 +2,7 @@ import type { TableName } from "@/types/domain";
 import { DbError, type Cond, type DataStore, type ListOptions, type NewRow, type Row, type Where } from "./types";
 
 /** A Supabase JS kliens azon része, amit használunk (tesztben mockolható). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- a PostgREST lánc-típusa táblánként generált; itt szándékosan laza
 type Query = any;
 export interface PostgrestLike { from(table: string): Query }
 

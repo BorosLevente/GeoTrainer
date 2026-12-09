@@ -47,5 +47,10 @@ Formátum fázisonként: elkészült · tesztelve · eredmény · hibák · blok
 
 ## Phase 10 – Kiadásra készség
 - **Elkészült:** lint, typecheck, build, 96 egység/szolgáltatás/DB-teszt, 7 E2E; dokumentáció; Vercel-védőháló (nincs csendes demo mód).
-- **Blokkoló:** Supabase-projekt, OAuth-alkalmazások, Google Maps billing, Anthropic-kulcs, Vercel/domain – mind felhasználói fiókot igényel. Next.js főverzió-frissítés (audit) kiadás előtt.
+- **Blokkoló:** Supabase-projekt, OAuth-alkalmazások, Google Maps billing, Anthropic-kulcs, Vercel/domain – mind felhasználói fiókot igényel. A Next.js 16-os frissítés utólag elkészült (lásd lent).
 - **Következő:** docs/CONTINUATION_STATE.md.
+
+## Utólagos lépés – Next.js 16 frissítés (2026-12-09)
+- **Elkészült:** Next 14.2 → 16.5, React 18 → 19, Zod 3 → 4, @hookform/resolvers 5, @supabase/ssr legújabb, ESLint 9 (flat config, `eslint .`), Vitest 5 / Vite 8. Aszinkron `cookies()`, `params`, `searchParams`; `middleware.ts` → `proxy.ts`; React 19 lint-szabályok miatt a gyakorló és az oldalsáv effektusai renderelés közbeni állapot-igazításra / aszinkron callbackre írva át; Turbopack gyökér rögzítve, a demo-adatbázis útvonala kizárva a teljes projekt nyomkövetéséből.
+- **Tesztelve:** lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 7/7 Playwright (kétszer egymás után), `npm audit` 0.
+- **Hiba (teszt):** az E2E vendégkör szabad szöveges kérdésnél nem válaszolt – a teszt most minden kérdéstípust kezel.

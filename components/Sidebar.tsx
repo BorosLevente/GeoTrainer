@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   BarChart3, Bot, BookOpen, Dumbbell, FilePlus2, Files, Globe2, GraduationCap, LayoutDashboard, LogOut, Map, Menu, Scale, Settings,
   Shield, ShieldCheck, Star, Trophy, X
@@ -38,7 +38,9 @@ function groups(v: NavViewer): { title: string; items: Item[] }[] {
 export function Sidebar({ viewer }: { viewer: NavViewer }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [path]);
+  // navigációkor a mobil menü bezárul (renderelés közbeni igazítás)
+  const [shownPath, setShownPath] = useState(path);
+  if (shownPath !== path) { setShownPath(path); setOpen(false); }
   const nav = (
     <nav className="flex flex-1 flex-col gap-5 overflow-y-auto pr-1" aria-label="Fő navigáció">
       {groups(viewer).map((g) => (

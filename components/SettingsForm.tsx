@@ -78,7 +78,7 @@ export function SettingsForm({ displayName, email, isGuest, isTeacher, settings,
             <input className="input max-w-[12rem]" placeholder="Írd be: TÖRLÉS" aria-label="Megerősítés" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
             <button className="btn btn-danger" disabled={busy || confirmText.trim().toUpperCase() !== "TÖRLÉS"} onClick={async () => {
               setBusy(true);
-              try { await api("/api/me/delete", { body: { confirm: confirmText } }); window.location.href = "/"; } catch (e) { setMsg({ ok: false, text: errorText(e) }); setBusy(false); }
+              try { await api("/api/me/delete", { body: { confirm: confirmText } }); router.replace("/"); router.refresh(); } catch (e) { setMsg({ ok: false, text: errorText(e) }); setBusy(false); }
             }}><Trash2 size={16} aria-hidden /> Fiók törlése</button>
           </div>
         </div>

@@ -11,7 +11,8 @@ import { loadCountries, loadRegions } from "@/lib/server/services/catalog";
 import { getQuestionDetail } from "@/lib/server/services/questions";
 
 export const metadata = { title: "Kérdés moderálása" };
-export default async function Page({ params }: { params: { id: string } }) {
+export default async function Page(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const ctx = await getCtx();
   if (!isModerator(ctx.viewer)) notFound();
   const [q, countries, regions, categories, history] = await Promise.all([

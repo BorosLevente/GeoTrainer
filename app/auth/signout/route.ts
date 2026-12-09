@@ -9,10 +9,10 @@ export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
   if (origin && origin !== request.nextUrl.origin) return NextResponse.json({ error: "Érvénytelen kérés-eredet." }, { status: 403 });
   if (isDemoMode()) {
-    await demoLogout(getStore(), demoToken());
-    clearDemoCookie();
+    await demoLogout(getStore(), await demoToken());
+    await clearDemoCookie();
   } else {
-    await createClient().auth.signOut();
+    await (await createClient()).auth.signOut();
   }
   return NextResponse.redirect(new URL("/login", request.url), { status: 303 });
 }

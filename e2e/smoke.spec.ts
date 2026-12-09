@@ -16,8 +16,11 @@ test("vendég gyakorlás: kör indítása, szerveroldali visszajelzés, összes�
   await page.getByRole("button", { name: "Kör indítása" }).click();
   await expect(page).toHaveURL(/\/practice\/[0-9a-f-]{36}/);
   for (let i = 0; i < 3; i++) {
+    // a kör tartalma seedelt-véletlen: minden kérdéstípust kezelni kell
     const tf = page.getByRole("button", { name: /^Igaz/ });
+    const textbox = page.getByRole("textbox", { name: "Válasz" });
     if (await tf.isVisible().catch(() => false)) await tf.click();
+    else if (await textbox.isVisible().catch(() => false)) { await textbox.fill("teszt"); await page.getByRole("button", { name: "Válasz", exact: true }).click(); }
     else await page.keyboard.press("1");
     await expect(page.getByText(/Helyes!|Nem talált|Lejárt az idő/)).toBeVisible();
     await page.getByRole("button", { name: /Következő|Eredmények/ }).click();

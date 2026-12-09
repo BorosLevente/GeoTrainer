@@ -32,7 +32,7 @@ export function AuthForm({ kind, mode, providers, isGuest = false, demoAccounts 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(params.get("error") === "oauth" ? { ok: false, text: "A külső bejelentkezés nem sikerült. Próbáld újra, vagy használj e-mail-címet." } : null);
   const [busy, setBusy] = useState(false);
   const [keepGuest, setKeepGuest] = useState(true);
-  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<Record<string, string>>({ resolver: zodResolver(schemas[kind] as z.ZodTypeAny) });
+  const { register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<Record<string, string>>({ resolver: zodResolver(schemas[kind] as unknown as z.ZodType<Record<string, string>, Record<string, string>>) });
 
   const done = () => { router.replace(next); router.refresh(); };
 

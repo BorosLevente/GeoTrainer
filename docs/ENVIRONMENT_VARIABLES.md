@@ -8,7 +8,7 @@ Helyben a `.env.local` fájlba (gitignore védi), Vercelen a Project Settings �
 | `GEOTRAINER_DEMO_DB` | nem | szerver | A demo fájl-adatbázis útvonala. Alap: `.data/demo-db.json`. Törlésekor a következő indulás újra létrehozza a seedből. |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase módban | böngésző is | Supabase › Project Settings › API › Project URL. Nyilvános érték. |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase módban | böngésző is | „anon public” kulcs. Nyilvános; a böngésző csak bejelentkezésre használja, adatot az RLS miatt (a válaszokat tartalmazó táblákból) nem olvashat. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase módban | **csak szerver** | A szerveroldali adatréteg (`lib/server/store/supabase.ts`) használja, `server-only` modulból. SOHA ne kapjon `NEXT_PUBLIC_` előtagot. A `tests/security.test.ts` ellenőrzi, hogy csak `lib/server/` alatt (és a middleware-ben csak létezés-ellenőrzésként) szerepel. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase módban | **csak szerver** | A szerveroldali adatréteg (`lib/server/store/supabase.ts`) használja, `server-only` modulból. SOHA ne kapjon `NEXT_PUBLIC_` előtagot. A `tests/security.test.ts` ellenőrzi, hogy csak `lib/server/` alatt (és a proxy-ban – `lib/supabase/middleware.ts` – csak létezés-ellenőrzésként) szerepel. |
 | `NEXT_PUBLIC_AUTH_GOOGLE_ENABLED` | nem | böngésző is | `true` esetén megjelenik a Google-gomb. A Client ID/Secret a Supabase Dashboardba kerül (docs/OAUTH_SETUP.md). |
 | `NEXT_PUBLIC_AUTH_DISCORD_ENABLED` | nem | böngésző is | Ugyanez Discordra. |
 | `NEXT_PUBLIC_GOOGLE_MAPS_BROWSER_KEY` | nem | böngésző is | Street View panoráma megjelenítése. Nélküle a Street View mód kikapcsolt, minden más működik. Referrer-korlátozás kötelező (docs/GOOGLE_MAPS_SETUP.md). |
