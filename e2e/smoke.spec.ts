@@ -1,0 +1,27 @@
+import { expect, test } from "@playwright/test";
+
+test("nyitólap és bejelentkezési oldal betölt, a védett oldal átirányít", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard|\/login\?next=\/dashboard/);
+  await expect(page.getByRole("heading", { name: "Bejelentkezés" })).toBeVisible();
+});
+
+test("vendég gyakorlás: kör indítása, szerveroldali visszajelzés, összesítő", async ({ page }) => {
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Folytatás vendégként" }).click();
+  await expect(page).toHaveURL(/\/practice/);
+  await page.goto("/practice?count=3");
+  await page.getByRole("button", { name: "Kör indítása" }).click();
+  await expect(page).toHaveURL(/\/practice\/[0-9a-f-]{36}/);
+  for (let i = 0; i < 3; i++) {
+    const tf = page.getByRole("button", { name: /^Igaz/ });
+    if (await tf.isVisible().catch(() => false)) await tf.click();
+    else await page.keyboard.press("1");
+    await expect(page.getByText(/Helyes!|Nem talált|Lejárt az idő/)).toBeVisible();
+    await page.getByRole("button", { name: /Következő|Eredmények/ }).click();
+  }
+  await expect(page.getByText("kör vége")).toBeVisible();
+  await expect(page.getByText(/\/ 3/)).toBeVisible();
+});

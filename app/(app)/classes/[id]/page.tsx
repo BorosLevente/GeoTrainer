@@ -30,7 +30,7 @@ export default async function Page({ params }: { params: { id: string } }) {
   const [countries, categories] = await Promise.all([loadCountries(ctx.store), loadCategories(ctx.store)]);
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Osztály (tanári nézet)" title={d.class.name} description={<>Meghívókód: <span className="font-mono text-lg text-ink">{d.class.invite_code}</span>{d.class.is_archived && " · archivált (új diák nem csatlakozhat)"}</>}
+      <PageHeader eyebrow="Osztály (tanári nézet)" title={d.class.name} description={<>Meghívókód: <span data-testid="invite-code" className="font-mono text-lg text-ink">{d.class.invite_code}</span>{d.class.is_archived && " · archivált (új diák nem csatlakozhat)"}</>}
         actions={<Link href="/classes" className="btn">← Osztályok</Link>} />
       <ClassAdminActions classId={d.class.id} archived={d.class.is_archived} />
       <AssignmentForm classId={d.class.id} countries={countries.map((c) => ({ id: c.id, name: c.name_hu }))} categories={categories.map((c) => ({ id: c.id, name: c.name_hu }))} />

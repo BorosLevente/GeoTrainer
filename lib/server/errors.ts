@@ -13,6 +13,9 @@ export const badRequest = (msg: string, details?: unknown) => new AppError(400, 
 
 /** Route handlerek egységes hibakezelése: AppError → üzenet; zod → mezőhibák; minden más → általános üzenet (naplózva). */
 export function toResponse(e: unknown): NextResponse {
+  // A Next.js vezérlő „hibáit” (dinamikus renderelés jelzése, redirect, notFound) tovább kell engedni, nem 500-zá alakítani.
+  const digest = (e as { digest?: unknown } | null)?.digest;
+  if (typeof digest === "string" && (digest === "DYNAMIC_SERVER_USAGE" || digest.startsWith("NEXT_"))) throw e;
   if (e instanceof AppError) return NextResponse.json({ error: e.message, code: e.code, details: e.details }, { status: e.status });
   if (e instanceof ZodError) {
     const fields: Record<string, string> = {};
