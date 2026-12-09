@@ -23,10 +23,15 @@ export async function retrieveKnowledge(store: DataStore, query: string, limit =
     // névelő-/ragtoleráns egyezés: a név szótöve (első 5 karakter, ill. teljes rövid név) szó elején
     return names.some((n) => n.length >= 3 && (words.includes(` ${n}`) || (n.length > 6 && words.includes(` ${n.slice(0, Math.max(5, n.length - 3))}`))));
   }).map((c) => c.id);
+  // rövid kódok (rendszámjel, domain, hívószám) – nagybetűs vagy ponttal/pluszjellel kezdődő tokenek, szóhatáron
+  const codes = [...new Set(query.match(/(?<![\p{L}\d])(?:[A-Z]{1,3}|\.[a-z]{2,3}|\+\d{1,4})(?![\p{L}\d])/gu) ?? [])];
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const codeRes = codes.map((c) => new RegExp(`(?<![\\p{L}\\d])${esc(c)}(?![\\p{L}\\d])`, "u"));
   const nameOf = (id: string) => countries.find((c) => c.id === id)?.name_hu ?? "?";
   const score = (text: string, countryIds: string[]) => {
     let s = countryIds.some((id) => mentioned.includes(id)) ? 5 : 0;
     for (const t of tokens(text)) if (qTokens.has(t)) s += 1;
+    for (const re of codeRes) if (re.test(text)) s += 4;
     return s;
   };
 
