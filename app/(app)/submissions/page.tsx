@@ -18,7 +18,7 @@ export default async function Page() {
             <div className="min-w-0 flex-1">
               <div className="mb-1 flex flex-wrap items-center gap-2"><StatusBadge status={q.status} /><span className="text-xs text-mute">v{q.version} · frissítve {fmtDate(q.updated_at, true)}</span></div>
               <p className="text-sm">{q.prompt}</p>
-              {q.review_note && <p className="mt-1 text-xs text-amber-200/90">Moderátori megjegyzés: {q.review_note}</p>}
+              {q.review_note && <p className="mt-1 text-xs text-amber-700">Moderátori megjegyzés: {q.review_note}</p>}
             </div>
             <SubmissionActions id={q.id} status={q.status} />
           </article>

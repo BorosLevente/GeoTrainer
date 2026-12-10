@@ -74,7 +74,7 @@ export function PracticeSetup({ countries, categories, regionCountries, mapsAvai
                   className={`card card-hover text-left ${on ? "border-brand bg-brand/5" : ""} ${disabled ? "opacity-60" : ""}`}>
                   <div className="flex items-center gap-2"><Icon size={18} className={on ? "text-brand" : "text-mute"} aria-hidden /><span className="font-medium">{m.title}</span></div>
                   <p className="mt-1 text-sm text-mute">{m.description}</p>
-                  {disabled && <p className="mt-2 text-xs text-amber-300">Nem elérhető: hiányzik a Google Maps API-kulcs (docs/GOOGLE_MAPS_SETUP.md).</p>}
+                  {disabled && <p className="mt-2 text-xs text-amber-700">Nem elérhető: hiányzik a Google Maps API-kulcs (docs/GOOGLE_MAPS_SETUP.md).</p>}
                 </button>
               );
             })}

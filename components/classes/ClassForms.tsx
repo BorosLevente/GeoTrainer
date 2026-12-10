@@ -68,7 +68,7 @@ export function AssignmentForm({ classId, countries, categories }: { classId: st
         <div className="mt-2 flex max-h-40 flex-wrap gap-1.5 overflow-y-auto">{countries.map((c) => <button type="button" key={c.id} className={`chip ${countryIds.includes(c.id) ? "chip-on" : ""}`} onClick={() => setCountryIds(toggle(countryIds, c.id))}>{c.name}</button>)}</div>
         <div className="mt-2 flex flex-wrap gap-1.5">{categories.map((c) => <button type="button" key={c.id} className={`chip ${categoryIds.includes(c.id) ? "chip-on" : ""}`} onClick={() => setCategoryIds(toggle(categoryIds, c.id))}>{c.name}</button>)}</div>
       </details>
-      {mode === "compare" && countryIds.length < 2 && <p className="text-xs text-amber-300">Összehasonlításhoz válassz legalább két országot.</p>}
+      {mode === "compare" && countryIds.length < 2 && <p className="text-xs text-amber-700">Összehasonlításhoz válassz legalább két országot.</p>}
       {msg && <Notice kind={msg.ok ? "success" : "error"}>{msg.text}</Notice>}
       <button className="btn btn-primary" disabled={busy || !title.trim() || (mode === "compare" && countryIds.length < 2)}>Kiosztás</button>
     </form>

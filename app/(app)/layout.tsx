@@ -1,3 +1,4 @@
+import { PinoBuddy } from "@/components/mascot/PinoBuddy";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Info, UserPlus } from "lucide-react";
@@ -24,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main id="main" className="mx-auto max-w-7xl px-4 pb-16 pt-6 md:px-6 md:pt-10">
         {(mode.mode === "demo" || v.isGuest) && (
           <div className="mb-6 flex flex-col gap-2">
-            {mode.mode === "demo" && <p className="flex items-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-2 text-xs text-amber-200/90" role="note"><Info size={14} aria-hidden className="shrink-0" />{hu.common.demoBanner}</p>}
+            {mode.mode === "demo" && <p className="flex items-center gap-2 rounded-xl border border-amber-400/20 bg-amber-400/5 px-4 py-2 text-xs text-amber-700" role="note"><Info size={14} aria-hidden className="shrink-0" />{hu.common.demoBanner}</p>}
             {v.isGuest && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand/20 bg-brand/5 px-4 py-2 text-xs text-brand" role="note">
                 <span>Vendégként gyakorolsz. Hozz létre fiókot, hogy az eredményeid megmaradjanak és más eszközön is elérd őket.</span>
@@ -35,6 +36,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         )}
         {children}
       </main>
+    <PinoBuddy />
     </AppShell>
   );
 }

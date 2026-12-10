@@ -13,7 +13,7 @@ export const metadata = { title: "Áttekintés" };
 
 const QUICK = [
   { mode: "clue", label: "Nyomok alapján", desc: "Vegyes, ellenőrzött nyomok", icon: Search, tone: "from-brand/25 to-brand/5 text-brand" },
-  { mode: "lightning", label: "Villámkérdések", desc: "Gyors, időre", icon: Zap, tone: "from-amber-400/25 to-amber-400/5 text-amber-300" },
+  { mode: "lightning", label: "Villámkérdések", desc: "Gyors, időre", icon: Zap, tone: "from-amber-400/25 to-amber-400/5 text-amber-700" },
   { mode: "free_text", label: "Szabad válasz", desc: "Gépeld be a választ", icon: Keyboard, tone: "from-violet/25 to-violet/5 text-violet" },
   { mode: "map", label: "Térképes jelölés", desc: "Mutasd meg a térképen", icon: MapPin, tone: "from-accent/25 to-accent/5 text-accent" }
 ];
@@ -26,8 +26,8 @@ function Ring({ value, label, children }: { value: number; label: string; childr
       <svg viewBox="0 0 100 100" className="absolute inset-0 -rotate-90">
         <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="8" className="text-panel2" />
         <circle cx="50" cy="50" r={r} fill="none" stroke="url(#ring-g)" strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)}
-          style={{ filter: "drop-shadow(0 0 6px rgba(46,230,255,.6))", transition: "stroke-dashoffset 1s ease-out" }} />
-        <defs><linearGradient id="ring-g"><stop offset="0%" stopColor="#2ee6ff" /><stop offset="100%" stopColor="#3dffa8" /></linearGradient></defs>
+          style={{ transition: "stroke-dashoffset 1s ease-out" }} />
+        <defs><linearGradient id="ring-g"><stop offset="0%" stopColor="#16a34a" /><stop offset="100%" stopColor="#0ea5e9" /></linearGradient></defs>
       </svg>
       <div className="text-center">{children}</div>
     </div>
@@ -67,6 +67,7 @@ export default async function Page() {
               {unfinished
                 ? <Link href={`/practice/${unfinished.id}`} className="btn btn-primary"><RotateCcw size={16} aria-hidden /> Kör folytatása</Link>
                 : <Link href="/practice?mode=clue&autostart=1" className="btn btn-primary"><Sparkles size={16} aria-hidden /> Gyors kör indítása</Link>}
+              <Link href="/campaign" className="btn">Kampány folytatása</Link>
               <Link href="/practice" className="btn">Mód választása</Link>
             </div>
           </div>
@@ -83,7 +84,7 @@ export default async function Page() {
           <>
             <div className="flex items-start justify-between">
               <div><p className="text-xs uppercase tracking-wide text-mute">Szint</p><p className="font-display text-4xl font-bold">{ins.game.level.level}</p></div>
-              <span className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-sm text-amber-300"><Flame size={15} aria-hidden /> {ins.game.streak.current} nap</span>
+              <span className="flex items-center gap-1.5 rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 text-sm text-amber-700"><Flame size={15} aria-hidden /> {ins.game.streak.current} nap</span>
             </div>
             <div className="mt-4"><div className="mb-1.5 flex justify-between text-xs text-mute"><span>{ins.game.xp} XP</span><span>ma +{ins.game.todayXp} XP</span></div><ProgressBar value={ins.game.level.progress} label="Szint-előrehaladás" /></div>
           </>

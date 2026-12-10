@@ -115,9 +115,12 @@ describe("gyakorlási kör – szerveroldali motor", () => {
     }
   });
 
-  it("képes mód API-kulcs nélkül: érthető hibaüzenet, nem üres kör", async () => {
+  it("képes mód API-kulcs nélkül: csak illusztrált (nem Street View) kérdések", async () => {
     const store = freshStore(); const ctx = await ctxFor(store, "student");
-    await expect(createRound(ctx, { mode: "image", count: 5 }, opts)).rejects.toThrow(/Google Maps API-kulcs/);
+    const { sessionId } = await createRound(ctx, { mode: "image", count: 5 }, opts);
+    const view = await getRound(ctx, sessionId);
+    expect(view.items.length).toBe(5);
+    for (const it of view.items) { expect(it.imageUrl).toMatch(/^\/meta\/.+\.svg$/); expect(it.streetview).toBeNull(); }
   });
 
   it("vázlat/függő kérdés soha nem kerül a gyakorlásba", async () => {

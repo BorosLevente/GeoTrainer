@@ -8,6 +8,6 @@ export const MODE_INFO: ModeInfo[] = [
   { key: "free_text", title: "Szabad válasz", description: "Gépeld be az ország vagy régió nevét. Kisebb elírást elfogadunk, ha egyértelmű.", icon: "Keyboard" },
   { key: "region", title: "Régiók", description: "Megyék, tartományok, szövetségi államok felismerése egy országon belül.", icon: "Layers" },
   { key: "map", title: "Térképes jelölés", description: "Jelöld meg a helyes országot a világtérképen (billentyűzettel listából is választhatsz).", icon: "MapPin" },
-  { key: "image", title: "Képes / Street View", description: "Valódi Street View-nézet alapján tippelj. Google Maps API-kulcs szükséges.", icon: "Image", needsMaps: true }
+  { key: "image", title: "Képes jelek", description: "Rajzolt bollardok, táblák, oszlopok, rendszámok – Maps-kulccsal valódi Street View is.", icon: "Image" }
 ];
 export const modeTitle = (key: string) => (key === "daily" ? "Napi kihívás" : key === "assignment" ? "Osztályfeladat" : MODE_INFO.find((m) => m.key === key)?.title ?? key);

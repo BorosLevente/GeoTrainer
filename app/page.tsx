@@ -50,7 +50,7 @@ export default async function Landing() {
       <ScrollHeader>
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 md:px-6">
           <Link href="/" className="group flex items-center gap-2.5 font-display text-lg font-bold tracking-tight">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-accent text-slate-950 shadow-neon transition-transform duration-300 group-hover:rotate-12"><Compass size={19} aria-hidden /></span>
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-accent text-white shadow-neon transition-transform duration-300 group-hover:rotate-12"><Compass size={19} aria-hidden /></span>
             <span>Geo<span className="text-brand">Trainer</span></span>
           </Link>
           <nav className="flex items-center gap-2" aria-label="Fiók">
@@ -68,7 +68,7 @@ export default async function Landing() {
           <Globe className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[min(900px,140vw)] -translate-x-1/2 -translate-y-[38%] opacity-60" />
           <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-bg to-transparent" aria-hidden />
           <div className="mx-auto max-w-4xl animate-page-in">
-            <p className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-brand/30 bg-bg/60 px-4 py-1.5 text-xs text-brand backdrop-blur"><span className="h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(61,255,168,.7)]" aria-hidden />Ingyenes, magyar nyelvű földrajzi tréner</p>
+            <p className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-brand/30 bg-bg/60 px-4 py-1.5 text-xs text-brand backdrop-blur"><span className="h-1.5 w-1.5 rounded-full bg-accent " aria-hidden />Ingyenes, magyar nyelvű földrajzi tréner</p>
             <h1 className="text-5xl font-bold leading-[1.02] tracking-tight md:text-7xl">Ismerd fel a világot<br /><span className="neon-text">egy pillantásból.</span></h1>
             <p className="mx-auto mt-6 max-w-2xl text-lg text-mute">{hu.tagline} Rendszámok, domainek, írásrendszerek, régiók – rövid, változatos körökben, okos ismétléssel.</p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">

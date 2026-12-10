@@ -5,10 +5,10 @@
 const MERIDIANS = [0, 1, 2, 3, 4, 5];
 const PARALLELS = [-120, -80, -40, 0, 40, 80, 120];
 const PINS = [
-  { x: 150, y: 150, c: "#2ee6ff", d: "0s" },
-  { x: 255, y: 205, c: "#3dffa8", d: ".8s" },
-  { x: 190, y: 265, c: "#a78bfa", d: "1.6s" },
-  { x: 120, y: 225, c: "#3dffa8", d: "2.2s" }
+  { x: 150, y: 150, c: "#f59e0b", d: "0s" },
+  { x: 255, y: 205, c: "#16a34a", d: ".8s" },
+  { x: 190, y: 265, c: "#8b5cf6", d: "1.6s" },
+  { x: 120, y: 225, c: "#16a34a", d: "2.2s" }
 ];
 
 export function Globe({ className = "" }: { className?: string }) {
@@ -18,18 +18,18 @@ export function Globe({ className = "" }: { className?: string }) {
       <svg viewBox="0 0 400 400" className="relative h-full w-full animate-float">
         <defs>
           <radialGradient id="g-fill" cx="35%" cy="30%" r="75%">
-            <stop offset="0%" stopColor="#1b3a5c" />
-            <stop offset="60%" stopColor="#0b1a33" />
-            <stop offset="100%" stopColor="#060a14" />
+            <stop offset="0%" stopColor="#e0f4ff" />
+            <stop offset="60%" stopColor="#9fd8fb" />
+            <stop offset="100%" stopColor="#4fb3ee" />
           </radialGradient>
           <linearGradient id="g-line" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="#2ee6ff" />
-            <stop offset="100%" stopColor="#3dffa8" />
+            <stop offset="0%" stopColor="#16a34a" />
+            <stop offset="100%" stopColor="#0ea5e9" />
           </linearGradient>
           <clipPath id="g-clip"><circle cx="200" cy="200" r="160" /></clipPath>
         </defs>
         <circle cx="200" cy="200" r="160" fill="url(#g-fill)" />
-        <g clipPath="url(#g-clip)" fill="none" stroke="url(#g-line)" strokeWidth="1" opacity=".55">
+        <g clipPath="url(#g-clip)" fill="none" stroke="url(#g-line)" strokeWidth="1" opacity=".7">
           {PARALLELS.map((y) => {
             const r = Math.sqrt(160 * 160 - y * y);
             return <ellipse key={y} cx="200" cy={200 + y} rx={r} ry={r * 0.12} />;
@@ -39,10 +39,10 @@ export function Globe({ className = "" }: { className?: string }) {
               style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${-i * 1.5}s` }} />
           ))}
         </g>
-        <circle cx="200" cy="200" r="160" fill="none" stroke="#2ee6ff" strokeOpacity=".6" strokeWidth="1.5" />
+        <circle cx="200" cy="200" r="160" fill="none" stroke="#0ea5e9" strokeOpacity=".8" strokeWidth="1.5" />
         <g className="origin-center animate-spin-slow" style={{ transformBox: "view-box", transformOrigin: "200px 200px" }}>
-          <ellipse cx="200" cy="200" rx="190" ry="60" fill="none" stroke="#a78bfa" strokeOpacity=".35" strokeDasharray="2 6" transform="rotate(-20 200 200)" />
-          <circle cx="388" cy="170" r="4" fill="#a78bfa" />
+          <ellipse cx="200" cy="200" rx="190" ry="60" fill="none" stroke="#8b5cf6" strokeOpacity=".35" strokeDasharray="2 6" transform="rotate(-20 200 200)" />
+          <circle cx="388" cy="170" r="4" fill="#8b5cf6" />
         </g>
         {PINS.map((p) => (
           <g key={p.x}>

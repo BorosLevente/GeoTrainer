@@ -49,7 +49,7 @@ export function ModerationPanel({ id, status, ownSubmission, hasStreetView, pano
       {status === "archived" && <button className="btn" disabled={busy} onClick={() => act("restore")}>Visszaállítás moderálásra</button>}
       {hasStreetView && (
         <div className="border-t border-line pt-3 text-sm">
-          <p className="mb-2">Street View: {panoId ? <span className="text-ok">ellenőrizve ({panoId})</span> : <span className="text-amber-300">nincs ellenőrizve</span>}</p>
+          <p className="mb-2">Street View: {panoId ? <span className="text-ok">ellenőrizve ({panoId})</span> : <span className="text-amber-700">nincs ellenőrizve</span>}</p>
           <button className="btn" disabled={busy} onClick={verify}>Lefedettség ellenőrzése</button>
         </div>
       )}

@@ -19,3 +19,8 @@
 
 ## Megszüntetett (szándékos) változások a korábbi verzióhoz képest
 - A böngészőből közvetlenül Supabase-be író gyakorlás (`PracticeClient`, `lib/practice/{session,persistence,tracker,stats,filters}.ts`) és a régi admin-felület (`AdminCrud`, `AdminTabs`, `ImageUpload`, régi `QuestionEditor`, `StatsView`) eltávolítva: a kliensoldali értékelés ellentmondott a specifikációnak (a helyes válasz nem lehet a böngészőben a válaszadás előtt), és a 0007-es migráció ezeket a táblákat el is zárja a klienstől. Helyettük: szerveroldali BFF (`lib/server/`), docs/ARCHITECTURE.md ADR-1.
+
+- Az új (Európán kívüli, meta- és regionális) kérdések lektorálatlanok; a meta-jegyek „indicator” jellegűek. Kiadás előtt emberi ellenőrzés szükséges.
+- Supabase-ben az új tartalomhoz a `supabase/seed.sql` újrafuttatása kell (idempotens, meglévő sorokat nem ír felül).
+- A kampány a felhasználó összes kísérletét lekéri; nagyon sok kísérletnél (Supabase alapértelmezett 1000 soros limit) a régi körök kimaradhatnak a számításból.
+- Windows alatt a zászló-emojik helyett országkód betűk jelennek meg a kampány-ösvényen.

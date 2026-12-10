@@ -1,6 +1,5 @@
 import {
-  BarChart3, Bot, BookOpen, Dumbbell, FilePlus2, Files, Globe2, GraduationCap, LayoutDashboard, Map, Scale, Settings, Shield, ShieldCheck, Star, Trophy
-} from "lucide-react";
+  BarChart3, Bot, BookOpen, Dumbbell, FilePlus2, Files, Globe2, GraduationCap, LayoutDashboard, Map, Scale, Settings, Shield, ShieldCheck, Star, Trophy, Route } from "lucide-react";
 import { hu } from "@/lib/i18n/dictionaries";
 
 export interface NavViewer { name: string; isGuest: boolean; isAdmin: boolean; isModerator: boolean; isTeacher: boolean }
@@ -14,6 +13,7 @@ export function navGroups(v: NavViewer): NavGroup[] {
     { key: "learn", title: n.groupLearn, items: [
       { href: "/dashboard", label: n.dashboard, desc: "Haladásod és a következő lépések", icon: LayoutDashboard },
       { href: "/practice", label: n.practice, desc: "Kör indítása 7 módban", icon: Dumbbell },
+      { href: "/campaign", label: "Kampány", desc: "Országról országra, egységtesztekkel", icon: Route },
       { href: "/stats", label: n.stats, desc: "Pontosság, trendek, összekeverések", icon: BarChart3 },
       { href: "/challenges", label: n.challenges, desc: "Napi kihívás, XP, jelvények", icon: Trophy }
     ] },

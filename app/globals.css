@@ -1,47 +1,42 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-:root { color-scheme: dark; interpolate-size: allow-keywords; }
-html { scroll-behavior: smooth; scrollbar-color: #2b3c63 transparent; scrollbar-width: thin; }
+:root { color-scheme: light; interpolate-size: allow-keywords; --font-display: var(--font-sans); }
+html { scroll-behavior: smooth; scrollbar-color: #b9c9da transparent; scrollbar-width: thin; }
 body {
   @apply bg-bg text-ink font-sans antialiased;
-  background-image:
-    radial-gradient(1100px 620px at 85% -15%, rgba(46, 230, 255, 0.10), transparent 60%),
-    radial-gradient(900px 560px at -15% 105%, rgba(61, 255, 168, 0.07), transparent 60%),
-    radial-gradient(700px 420px at 40% 120%, rgba(167, 139, 250, 0.07), transparent 60%);
+  background-image: linear-gradient(180deg, #dff1ff 0%, #eef7ff 280px, #f3f8fd 620px);
   background-attachment: fixed;
 }
-/* finom szélességi/hosszúsági rács a háttérben (csak díszítés) */
-body::before {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image: linear-gradient(rgba(46, 230, 255, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(46, 230, 255, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
-}
-h1, h2, h3 { @apply font-display; }
-::selection { background: rgba(46, 230, 255, 0.3); }
+/* lassan úszó, puha „felhők” a háttérben */
+body::before, body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 9999px; filter: blur(40px); opacity: .6; }
+body::before { width: 520px; height: 220px; top: 8%; left: -10%; background: #ffffff; animation: drift 38s ease-in-out infinite alternate; }
+body::after { width: 420px; height: 180px; top: 40%; right: -8%; background: #d1fae5; animation: drift 46s ease-in-out infinite alternate-reverse; }
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(18vw, 4vh); } }
+h1, h2, h3 { @apply font-display font-extrabold; }
+::selection { background: rgba(22, 163, 74, 0.25); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: linear-gradient(#22304e, #2b3c63); border-radius: 999px; border: 2px solid #060a14; }
-::-webkit-scrollbar-thumb:hover { background: linear-gradient(#2ee6ff, #3dffa8); }
+::-webkit-scrollbar-thumb { background: #c6d4e2; border-radius: 999px; border: 2px solid #f3f8fd; }
+::-webkit-scrollbar-thumb:hover { background: #16a34a; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 @layer components {
   /* üveghatású kártya: áttetsző panel, finom felső fény, hoverre neon keret */
-  .card { @apply relative rounded-xl2 border border-line/80 bg-panel/70 p-5 shadow-glass backdrop-blur-md; }
-  .card-hover { @apply transition duration-300 hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-neon; }
+  .card { @apply relative rounded-2xl border-2 border-line bg-panel p-5 shadow-glass; }
+  .card-hover { @apply transition duration-200 hover:-translate-y-1 hover:border-brand/50; }
   .glow-border { position: relative; }
   .glow-border::before {
     content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: linear-gradient(120deg, rgba(46,230,255,.7), rgba(167,139,250,.35), rgba(61,255,168,.7));
+    background: linear-gradient(120deg, #16a34a, #0ea5e9, #8b5cf6);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   }
-  .btn { @apply inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-xl border border-line bg-panel2/80 px-4 py-2 text-sm font-medium transition duration-200 hover:border-brand/70 hover:text-ink hover:shadow-neon-sm active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none; }
-  .btn-primary { @apply border-transparent bg-gradient-to-r from-brand to-accent bg-[length:200%_100%] font-semibold text-slate-950 hover:bg-[position:100%_0] hover:shadow-neon; }
-  .btn-danger { @apply border-bad/40 text-bad hover:border-bad hover:bg-bad/10 hover:shadow-none; }
-  .btn-ghost { @apply border-transparent bg-transparent hover:bg-panel2 hover:shadow-none; }
-  .input { @apply w-full rounded-xl border border-line bg-bg/70 px-3 py-2 text-sm transition placeholder:text-mute focus:border-brand focus:shadow-neon-sm focus:outline-none; }
+  .btn { @apply inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-line bg-panel px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-ink/80 transition duration-150 hover:bg-panel2 hover:text-ink active:translate-y-[2px] active:border-b-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0; }
+  .btn-primary { @apply border-brand border-b-brand-dark bg-brand text-white hover:bg-[#19b553] hover:text-white; }
+  .btn-danger { @apply border-bad/40 text-bad hover:bg-bad/10; }
+  .btn-ghost { @apply border-transparent bg-transparent normal-case tracking-normal hover:bg-panel2; }
+  .input { @apply w-full rounded-2xl border-2 border-line bg-panel2/60 px-3 py-2.5 text-sm transition placeholder:text-mute focus:border-accent focus:bg-panel focus:outline-none; }
   .label { @apply mb-1 block text-sm text-mute; }
   .err { @apply mt-1 text-xs text-bad; }
-  .chip { @apply rounded-full border border-line bg-panel/50 px-3 py-1 text-xs text-mute transition hover:border-brand/60 hover:text-ink; }
-  .chip-on { @apply border-brand bg-brand/10 text-brand shadow-neon-sm; }
+  .chip { @apply rounded-full border-2 border-line bg-panel px-3 py-1 text-xs font-bold text-mute transition hover:border-brand/60 hover:text-ink; }
+  .chip-on { @apply border-brand bg-brand/10 text-brand; }
   .table { @apply w-full text-left text-sm; }
   .table th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-mute; }
   .table td { @apply border-b border-line/60 px-3 py-2 align-top; }
@@ -49,17 +44,17 @@ h1, h2, h3 { @apply font-display; }
   .prose-geo p { @apply mb-3 text-sm leading-relaxed text-ink/90; }
   .prose-geo h2 { @apply mb-2 mt-6 text-lg font-semibold; }
   .prose-geo ul { @apply mb-3 list-disc space-y-1 pl-5 text-sm text-ink/90; }
-  .neon-text { @apply bg-gradient-to-r from-brand via-accent to-brand bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-pan; filter: drop-shadow(0 0 18px rgba(46, 230, 255, 0.35)); }
+  .neon-text { @apply bg-gradient-to-r from-brand via-accent to-violet bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-pan; }
   .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand; }
-  .eyebrow::before { content: ""; @apply h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_10px_2px_rgba(61,255,168,.7)]; }
+  .eyebrow::before { content: ""; @apply h-2 w-2 rounded-full bg-sun; }
 
   /* görgetésre reagáló felső sáv: átlátszóból üveg + neon alsó vonal; a progress-csík a görgetés arányát mutatja */
   .scroll-header { @apply sticky top-0 z-30 border-b border-transparent transition-[background-color,border-color,box-shadow,padding] duration-300; }
-  .scroll-header[data-scrolled="true"] { @apply border-line/70 bg-bg/75 backdrop-blur-xl; box-shadow: 0 8px 30px -12px rgba(46, 230, 255, 0.25); }
-  .scroll-progress { @apply pointer-events-none absolute inset-x-0 bottom-[-1px] h-[2px] origin-left bg-gradient-to-r from-brand via-accent to-violet; transform: scaleX(0); box-shadow: 0 0 10px rgba(46, 230, 255, 0.8); }
+  .scroll-header[data-scrolled="true"] { @apply border-line bg-panel/90 backdrop-blur-xl; box-shadow: 0 8px 24px -16px rgba(28, 43, 58, 0.4); }
+  .scroll-progress { @apply pointer-events-none absolute inset-x-0 bottom-[-2px] h-[3px] origin-left rounded-full bg-gradient-to-r from-brand via-accent to-violet; transform: scaleX(0); }
 
   /* lenyíló blokk (natív <details>, billentyűzettel és képernyőolvasóval is működik) */
-  .disclosure { @apply rounded-xl2 border border-line/80 bg-panel/60 backdrop-blur-md transition-colors; }
+  .disclosure { @apply rounded-2xl border-2 border-line bg-panel shadow-glass transition-colors; }
   .disclosure[open] { @apply border-brand/40; }
   .disclosure > summary { @apply flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl2 px-5 py-4 font-medium transition-colors hover:text-brand; }
   .disclosure > summary::-webkit-details-marker { display: none; }
@@ -73,8 +68,8 @@ h1, h2, h3 { @apply font-display; }
   .collapse-grid[data-open="true"] { grid-template-rows: 1fr; }
   .collapse-grid > * { overflow: hidden; min-height: 0; }
 
-  .skeleton { @apply relative overflow-hidden rounded-xl bg-panel2/70; }
-  .skeleton::after { content: ""; @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/5 to-transparent; }
+  .skeleton { @apply relative overflow-hidden rounded-2xl bg-[#e3ecf5]; }
+  .skeleton::after { content: ""; @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/70 to-transparent; }
 }
 
 /* görgetésre előtűnő elemek: tisztán CSS (scroll-driven animation); ahol nem támogatott, egyszerűen látszanak */
@@ -82,6 +77,10 @@ h1, h2, h3 { @apply font-display; }
   .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
   @keyframes reveal { from { opacity: 0; transform: translateY(28px) scale(.98); } to { opacity: 1; transform: none; } }
 }
+
+.snowflake { position: absolute; top: -12px; border-radius: 9999px; background: #fff; box-shadow: 0 0 4px rgba(14, 165, 233, .55); animation-name: snowfall, sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+@keyframes snowfall { to { transform: translateY(105vh); } }
+@keyframes sway { from { margin-left: -14px; } to { margin-left: 14px; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }

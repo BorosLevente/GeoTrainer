@@ -84,7 +84,7 @@ export function WorldMap({ fills = {}, selectable, onSelect, selected, correct, 
 
   if (err) return <p className="text-sm text-bad">A térkép nem tölthető be. Használd a listás választást.</p>;
   return (
-    <div className="relative overflow-hidden rounded-xl border border-line bg-[#0a1220]">
+    <div className="relative overflow-hidden rounded-xl border border-line bg-[#dcefff]">
       {!shapes && <div className="grid aspect-[96/50] place-items-center text-sm text-mute" role="status">Térkép betöltése…</div>}
       {shapes && (
         <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block w-full touch-none select-none"
@@ -92,9 +92,9 @@ export function WorldMap({ fills = {}, selectable, onSelect, selected, correct, 
           <g transform={`translate(${t.x},${t.y}) scale(${t.k})`}>
             {sorted.map((s) => {
               const can = !disabled && !!onSelect && (!selectable || selectable.has(s.iso2));
-              const fill = s.iso2 === correct ? "#34d399" : s.iso2 === wrong ? "#f87171" : s.iso2 === selected ? "#38bdf8" : fills[s.iso2] ?? (selectable && !selectable.has(s.iso2) ? "#141b29" : "#1f2a3d");
+              const fill = s.iso2 === correct ? "#16a34a" : s.iso2 === wrong ? "#e11d48" : s.iso2 === selected ? "#0ea5e9" : fills[s.iso2] ?? (selectable && !selectable.has(s.iso2) ? "#ffffff" : "#b9c9da");
               return (
-                <path key={s.iso2 + s.d.length} d={s.d} fill={fill} stroke={s.iso2 === hover && can ? "#e6eaf2" : "#0a1220"} strokeWidth={s.iso2 === hover && can ? 1.2 : 0.5}
+                <path key={s.iso2 + s.d.length} d={s.d} fill={fill} stroke={s.iso2 === hover && can ? "#1c2b3a" : "#dcefff"} strokeWidth={s.iso2 === hover && can ? 1.2 : 0.5}
                   vectorEffect="non-scaling-stroke" className={can ? "cursor-pointer" : ""}
                   onPointerEnter={() => setHover(s.iso2)} onPointerLeave={() => setHover((h) => (h === s.iso2 ? null : h))}
                   onClick={() => { if (can && !drag.current?.moved) onSelect!(s.iso2); }}>

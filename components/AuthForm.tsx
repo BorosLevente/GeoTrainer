@@ -106,7 +106,7 @@ export function AuthForm({ kind, mode, providers, isGuest = false, demoAccounts 
   return (
     <main id="main" className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4 py-10">
       <Link href="/" className="mb-6 flex items-center gap-2 text-xl font-semibold">
-        <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-accent text-slate-950"><Globe2 size={20} aria-hidden /></span>{hu.appName}
+        <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-accent text-white"><Globe2 size={20} aria-hidden /></span>{hu.appName}
       </Link>
       <h1 className="mb-1 text-2xl font-semibold">{titles[kind]}</h1>
       <p className="mb-6 text-sm text-mute">{kind === "register" ? "Ingyenes fiók: az eredményeid minden eszközön megmaradnak." : kind === "login" ? "Üdv újra! Folytasd ott, ahol abbahagytad." : " "}</p>

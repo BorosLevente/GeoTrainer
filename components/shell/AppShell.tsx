@@ -42,7 +42,7 @@ export function AppShell({ viewer, countries, children }: { viewer: NavViewer; c
 
   const brand = (
     <Link href="/dashboard" className="group flex shrink-0 items-center gap-2.5 font-display text-lg font-bold tracking-tight">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-accent text-slate-950 shadow-neon transition-transform duration-300 group-hover:rotate-12"><Compass size={19} aria-hidden /></span>
+      <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-accent text-white shadow-neon transition-transform duration-300 group-hover:rotate-12"><Compass size={19} aria-hidden /></span>
       <span className="hidden sm:inline">Geo<span className="text-brand">Trainer</span></span>
     </Link>
   );
@@ -140,11 +140,11 @@ export function AppShell({ viewer, countries, children }: { viewer: NavViewer; c
             const on = isActive(path, t.href);
             return t.primary ? (
               <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className="-mt-6 flex flex-col items-center gap-1 pb-1.5 text-[11px] font-medium text-ink">
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand to-accent text-slate-950 shadow-neon ring-4 ring-bg"><t.icon size={24} aria-hidden /></span>{t.label}
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand to-accent text-white shadow-neon ring-4 ring-bg"><t.icon size={24} aria-hidden /></span>{t.label}
               </Link>
             ) : (
               <Link key={t.href} href={t.href} aria-current={on ? "page" : undefined} className={`flex flex-col items-center gap-1 py-1.5 text-[11px] transition-colors ${on ? "text-brand" : "text-mute"}`}>
-                <t.icon size={21} aria-hidden className={on ? "drop-shadow-[0_0_6px_rgba(46,230,255,.8)]" : ""} />{t.label}
+                <t.icon size={21} aria-hidden className={on ? "" : ""} />{t.label}
               </Link>
             );
           })}
@@ -157,7 +157,7 @@ export function AppShell({ viewer, countries, children }: { viewer: NavViewer; c
       {/* mobil teljes menü: alulról felcsúszó lap */}
       {menu === "sheet" && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true" aria-label="Navigáció">
-          <div className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-sm" onClick={() => setMenu(null)} />
+          <div className="absolute inset-0 animate-fade-in bg-slate-900/40 backdrop-blur-sm" onClick={() => setMenu(null)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[85vh] animate-sheet-up overflow-y-auto rounded-t-3xl border-t border-line bg-panel p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" aria-hidden />
             <div className="mb-4 flex items-center justify-between">

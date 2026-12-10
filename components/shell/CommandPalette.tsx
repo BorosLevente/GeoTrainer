@@ -38,7 +38,7 @@ export function CommandPalette({ open, onClose, items, countries }: { open: bool
   };
   return (
     <div className="fixed inset-0 z-[60] flex items-start justify-center p-4 pt-[12vh]" role="dialog" aria-modal="true" aria-label="Gyorskereső">
-      <div className="absolute inset-0 animate-fade-in bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-slate-900/40 backdrop-blur-sm" onClick={onClose} />
       <div className="relative w-full max-w-xl animate-page-in overflow-hidden rounded-2xl border border-line bg-panel/95 shadow-2xl backdrop-blur-xl" onKeyDown={onKey}>
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search size={18} className="text-brand" aria-hidden />

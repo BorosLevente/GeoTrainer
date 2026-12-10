@@ -52,7 +52,7 @@ export function Disclosure({ title, children, defaultOpen, icon }: { title: Reac
 }
 
 export function Badge({ children, tone = "default" }: { children: ReactNode; tone?: "default" | "ok" | "bad" | "brand" | "warn" }) {
-  const cls = { default: "border-line text-mute", ok: "border-ok/40 text-ok", bad: "border-bad/40 text-bad", brand: "border-brand/40 text-brand", warn: "border-amber-400/40 text-amber-300" }[tone];
+  const cls = { default: "border-line text-mute", ok: "border-ok/40 text-ok", bad: "border-bad/40 text-bad", brand: "border-brand/40 text-brand", warn: "border-amber-400/40 text-amber-700" }[tone];
   return <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs ${cls}`}>{children}</span>;
 }
 

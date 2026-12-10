@@ -13,7 +13,7 @@ const diff = ["", "Könnyű", "Közepes", "Nehéz"];
 export function ClueList({ clues, favoriteIds, onFavoriteChange, emptyText }: { clues: ClueCard[]; favoriteIds?: ReadonlySet<string>; onFavoriteChange?: (clueId: string, isFavorite: boolean) => void; emptyText?: string }) {
   if (!clues.length) return <div className="card text-sm text-mute">{emptyText ?? "Még nincs tananyag."}</div>;
   return (
-    <div className="grid gap-4 md:grid-cols-2">{clues.map((c) => (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{clues.map((c) => (
       <article key={c.id} className="card space-y-2">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap gap-2 text-xs text-mute">
@@ -25,7 +25,7 @@ export function ClueList({ clues, favoriteIds, onFavoriteChange, emptyText }: { 
         <h3 className="font-semibold">{c.title}</h3><p className="text-sm text-mute">{c.description}</p>
         {c.tips && <p className="rounded-xl bg-bg p-3 text-sm">Felismerési tipp: {c.tips}</p>}
         {c.images.map((i) => <figure key={i.id}><img src={i.url} alt={i.alt_text} className="h-auto w-full rounded-xl" loading="lazy" />{(i.attribution || i.license) && <figcaption className="mt-1 text-xs text-mute">{[i.attribution, i.license].filter(Boolean).join(" · ")}</figcaption>}</figure>)}
-        {(c.source_url || c.license) && <p className="break-words text-xs text-mute">Forrás: {c.source_url ? <a className="text-brand" href={c.source_url} target="_blank" rel="noreferrer noopener">{c.source_url}</a> : "–"}{c.license ? ` · Licenc: ${c.license}` : ""}</p>}
+        {(c.source_url || c.license) && <p className="text-xs text-mute [overflow-wrap:anywhere]">Forrás: {c.source_url ? <a className="text-brand" href={c.source_url} target="_blank" rel="noreferrer noopener">{c.source_url}</a> : "–"}{c.license ? ` · Licenc: ${c.license}` : ""}</p>}
       </article>
     ))}</div>
   );

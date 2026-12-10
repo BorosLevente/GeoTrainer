@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { Pino, PinoSays } from "@/components/mascot/Pino";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, Flag, HelpCircle, Info, Lightbulb, RotateCcw, Timer, X } from "lucide-react";
@@ -237,6 +238,12 @@ export function RoundRunner({ initial, note, mapsKey, countries }: Props) {
 
 function FeedbackCard({ fb, reasons }: { fb: Feedback; reasons: string[] }) {
   return (
+    <div className="space-y-3">
+    {/* Pinó reagál: hibánál buborékban mondja a megoldást */}
+    <PinoSays mood={fb.correct ? "happy" : "sad"} tone={fb.correct ? "ok" : "bad"} size={72}>
+      {fb.correct ? <p className="font-bold text-ok">Szuper, eltaláltad! 🎉</p>
+        : <p><span className="font-bold text-bad">{fb.timedOut ? "Kifutottunk az időből!" : "Hoppá!"}</span> A megoldás: <strong>{fb.correctDisplay}</strong>. {fb.explanation.split(/(?<=\.)\s/)[0]}</p>}
+    </PinoSays>
     <section className={`card space-y-3 border-l-4 ${fb.correct ? "border-l-ok" : "border-l-bad"}`} aria-live="polite">
       <p className={`flex items-center gap-2 text-lg font-semibold ${fb.correct ? "text-ok" : "text-bad"}`}>
         {fb.correct ? <Check aria-hidden /> : <X aria-hidden />}
@@ -256,6 +263,7 @@ function FeedbackCard({ fb, reasons }: { fb: Feedback; reasons: string[] }) {
         </details>
       )}
     </section>
+    </div>
   );
 }
 
@@ -284,6 +292,7 @@ function SummaryView({ round, summary }: { round: RoundView; summary: RoundSumma
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <section className="card text-center">
+        {summary && <div className="mb-2 flex justify-center"><Pino mood={summary.accuracy >= 0.7 ? "happy" : summary.accuracy >= 0.4 ? "idle" : "sad"} size={90} /></div>}
         <p className="text-xs uppercase tracking-wide text-mute">{modeTitle(round.mode === "assignment" || round.mode === "daily" ? round.mode : round.baseMode)} · kör vége</p>
         {summary ? (
           <>
@@ -298,6 +307,7 @@ function SummaryView({ round, summary }: { round: RoundView; summary: RoundSumma
         ) : <p className="mt-2 text-mute" role="status">Eredmény összesítése…</p>}
         <div className="mt-5 flex flex-wrap justify-center gap-2">
           <Link href="/practice" className="btn btn-primary">Új kör</Link>
+          <Link href="/campaign" className="btn">Kampány</Link>
           {wrong.length > 0 && <Link href="/practice?mode=mistakes&autostart=1" className="btn"><RotateCcw size={16} aria-hidden /> Hibák ismétlése</Link>}
           <Link href="/stats" className="btn">Statisztikák</Link>
         </div>

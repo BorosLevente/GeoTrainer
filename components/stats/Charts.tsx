@@ -5,8 +5,8 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
  * Egysorozatos diagramok (egy szín: brand), visszafogott rács/tengely, 2px vonal, 4px lekerekített oszlopvég, hover-tooltip.
  * Minden diagram mellett táblázatos nézet is van az oldalon (akadálymentesség).
  */
-const AXIS = "#8b95a8", GRID = "#273044", SERIES = "#38bdf8";
-const tip = { contentStyle: { background: "#131822", border: "1px solid #273044", borderRadius: 12, color: "#e6eaf2", fontSize: 12 }, cursor: { fill: "rgba(56,189,248,0.06)", stroke: "#38bdf8", strokeWidth: 1 } };
+const AXIS = "#5d6e82", GRID = "#e2e8f0", SERIES = "#16a34a";
+const tip = { contentStyle: { background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 12, color: "#1c2b3a", fontSize: 12 }, cursor: { fill: "rgba(56,189,248,0.06)", stroke: "#16a34a", strokeWidth: 1 } };
 
 export interface Point { label: string; accuracy: number; total: number }
 
@@ -19,7 +19,7 @@ export function TrendChart({ data, label }: { data: Point[]; label: string }) {
           <XAxis dataKey="label" stroke={AXIS} fontSize={11} tickLine={false} axisLine={false} minTickGap={16} />
           <YAxis domain={[0, 100]} stroke={AXIS} fontSize={11} unit="%" tickLine={false} axisLine={false} />
           <Tooltip {...tip} formatter={(v: number, _n, p) => [`${v}% (${(p.payload as Point).total} válasz)`, "Pontosság"]} />
-          <Line dataKey="accuracy" name="Pontosság" stroke={SERIES} strokeWidth={2} dot={data.length < 20 ? { r: 4, strokeWidth: 2, stroke: "#131822" } : false} activeDot={{ r: 5 }} />
+          <Line dataKey="accuracy" name="Pontosság" stroke={SERIES} strokeWidth={2} dot={data.length < 20 ? { r: 4, strokeWidth: 2, stroke: "#ffffff" } : false} activeDot={{ r: 5 }} />
         </LineChart>
       </ResponsiveContainer>
     </div>

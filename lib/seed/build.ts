@@ -2,6 +2,7 @@ import { countryNameEn, countryNameHu } from "@/lib/geo/countries";
 import type {
   CategoryRow, ClueRow, CountryComparisonRow, CountryRow, QuestionCountryRow, QuestionOptionRow, QuestionRow, RegionRow, TableRows
 } from "@/types/domain";
+import { LEFT_HAND, META_CLUES, REGIONAL_CLUES, WORLD_COUNTRY_FACTS, plonkitUrl } from "./meta";
 import { CHOICE_FACTS, COMPARISON_FACTS, COUNTRY_FACTS, DE_REGIONS, FACT_LICENSE, HU_REGIONS, LETTER_FACTS, REGION_FACTS, SRC, TRUE_FALSE_FACTS } from "./facts";
 import { stableId } from "./ids";
 
@@ -49,6 +50,11 @@ export function buildContentSeed(): Seed {
     source_url: SRC.iso3166.url, license: "ISO 3166-1 kód; nevek: i18n-iso-countries (MIT, CLDR alapú); kontinens: UN M49",
     coverage_status: "unknown", rollout_phase: 1, created_at: T0, updated_at: T0
   }));
+  for (const [iso2, , , , continent] of WORLD_COUNTRY_FACTS) countries.push({
+    id: countryId(iso2), iso2, name_hu: countryNameHu(iso2) ?? iso2, name_en: countryNameEn(iso2) ?? iso2, continent,
+    source_url: SRC.iso3166.url, license: "ISO 3166-1 kód; nevek: i18n-iso-countries (MIT, CLDR alapú); kontinens: UN M49",
+    coverage_status: "unknown", rollout_phase: 2, created_at: T0, updated_at: T0
+  });
   const name = (iso2: string) => countries.find((c) => c.iso2 === iso2)?.name_hu ?? iso2;
 
   const regions: RegionRow[] = [
@@ -91,6 +97,84 @@ export function buildContentSeed(): Seed {
       difficulty: 1, source_url: SRC.plates.url, license: FACT_LICENSE, created_at: T0, updated_at: T0
     });
   }
+
+  // Európán kívüli, Street View által lefedett országok alapazonosítói
+  for (const [iso2, plate, tld, phone] of WORLD_COUNTRY_FACTS) {
+    const n = name(iso2);
+    if (plate) addCountryQ(`plate-${iso2}`, iso2, {
+      prompt: `Egy autón a „${plate}” nemzetközi gépjárműjelzés látható (ovális matricán vagy a rendszámon). Melyik ország?`,
+      category_id: cat("license-plates"), difficulty: 3, tags: ["nemzeti-jelzes"],
+      explanation: `A „${plate}” ${n} nemzetközi gépjárműjelzése (bécsi/genfi egyezmény szerinti megkülönböztető jelzés).`, sources: [SRC.plates], source_url: SRC.plates.url
+    });
+    addCountryQ(`tld-${iso2}`, iso2, {
+      prompt: `Egy reklámtáblán „…${tld}” végződésű webcím olvasható. Melyik ország internetes országkódja ez?`,
+      category_id: cat("contact-info"), difficulty: 2, tags: ["domain"],
+      explanation: `A ${tld} ${n} internetes országkódja (ccTLD).`, sources: [SRC.tld], source_url: SRC.tld.url
+    });
+    if (phone) addCountryQ(`phone-${iso2}`, iso2, {
+      prompt: `Egy cégtáblán „${phone}” kezdetű nemzetközi telefonszám áll. Melyik ország hívószáma ez?`,
+      category_id: cat("contact-info"), difficulty: 3, tags: ["hivoszam"],
+      explanation: `A ${phone} ${n} nemzetközi hívószáma (ITU E.164).`, sources: [SRC.phone], source_url: SRC.phone.url
+    });
+    clues.push({
+      id: stableId("clue", `quick-${iso2}`), country_id: countryId(iso2), category_id: cat("contact-info"), title: `Gyors azonosítók – ${n}`,
+      description: `Nemzetközi gépjárműjelzés: ${plate ?? "–"} · Internetes országkód: ${tld} · Hívószám: ${phone ?? "közös hívószám (pl. +1 vagy +7)"} · Közlekedés: ${LEFT_HAND.has(iso2) ? "bal oldali" : "jobb oldali"}`,
+      tips: "Feliratokon, reklámokon és rendszámokon ezek a kódok gyakran azonnal eldöntik az országot.",
+      difficulty: 1, source_url: plonkitUrl(iso2, countryNameEn(iso2) ?? iso2), license: FACT_LICENSE, created_at: T0, updated_at: T0
+    });
+  }
+
+  // Közlekedési oldal: igaz/hamis minden országra
+  for (const c of countries) {
+    const left = LEFT_HAND.has(c.iso2);
+    const q = question(`drive-${c.iso2}`, {
+      type: "true_false", prompt: `${c.name_hu} területén a forgalom a bal oldalon halad.`, correct_text: left ? "igaz" : "hamis",
+      category_id: cat("driving-side"), difficulty: 1, tags: ["kozlekedesi-oldal"],
+      explanation: `${c.name_hu}: ${left ? "bal" : "jobb"} oldali közlekedés. A Street View-ban figyeld, melyik oldalon parkolnak és jönnek szembe az autók.`,
+      sources: [SRC.traffic], source_url: SRC.traffic.url
+    });
+    questions.push(q); qc.push({ question_id: q.id, country_id: c.id });
+  }
+
+  // GeoGuessr-meta jegyek (bollardok, oszlopok, táblák, felfestés, rendszám, írás) – saját megfogalmazás
+  const known = new Set(countries.map((c) => c.iso2));
+  META_CLUES.forEach(([iso2, category, difficulty, desc, wrongCsv, certainty = "indicator", img], i) => {
+    const wrong = wrongCsv.split(",");
+    for (const w of [iso2, ...wrong]) if (!known.has(w)) throw new Error(`Ismeretlen ország a meta-jegyben: ${w}`);
+    const key = `meta-${iso2.toLowerCase()}-${i}`;
+    const n = name(iso2);
+    const more = { url: plonkitUrl(iso2, countryNameEn(iso2) ?? iso2), title: `Plonkit – ${countryNameEn(iso2)} (további olvasnivaló)` };
+    const q = question(key, {
+      type: "multiple_choice", prompt: `${desc} Melyik ország a legvalószínűbb?`, category_id: cat(category), difficulty, certainty,
+      image_url: img ? `/meta/${img}.svg` : null, image_alt: img ? `Saját illusztráció: ${desc}` : "", image_attribution: img ? "GeoTrainer saját rajz" : null,
+      explanation: `${desc.replace(/\.$/, "")} – ez ${n} jellegzetes jele.${certainty === "indicator" ? ` Nem kizárólagos: ${wrong.map(name).join(", ")} esetében ez nem jellemző, de máshol előfordulhat, ezért más jelekkel együtt használd.` : ""}`,
+      sources: [more], source_url: more.url, tags: ["meta"]
+    });
+    questions.push(q); qc.push({ question_id: q.id, country_id: countryId(iso2) });
+    const opts = [iso2, ...wrong];
+    const rot = i % 4; // determinisztikus keverés
+    opts.forEach((iso, j) => options.push({ id: stableId("option", `${key}-${iso}`), question_id: q.id, label: name(iso), is_correct: iso === iso2, position: (j + rot) % 4, explanation: null }));
+    clues.push({
+      id: stableId("clue", key), country_id: countryId(iso2), category_id: cat(category), title: desc.replace(/\.$/, ""),
+      description: `${n}: ${desc}`, tips: certainty === "indicator" ? "Valószínűsítő jel – más jelekkel együtt használd." : "Erős, megbízható jel.",
+      difficulty, source_url: more.url, license: FACT_LICENSE, created_at: T0, updated_at: T0
+    });
+  });
+
+  // Regionális (országon belüli) jegyek
+  REGIONAL_CLUES.forEach(([key, iso2, difficulty, prompt, correct, wrongs, explanation], i) => {
+    const more = { url: plonkitUrl(iso2, countryNameEn(iso2) ?? iso2), title: `Plonkit – ${countryNameEn(iso2)} (további olvasnivaló)` };
+    const q = question(`regional-${key}`, {
+      type: "multiple_choice", prompt, category_id: cat("regional"), difficulty, certainty: "indicator", explanation,
+      sources: [more], source_url: more.url, tags: ["regio", "meta"]
+    });
+    questions.push(q); qc.push({ question_id: q.id, country_id: countryId(iso2) });
+    [correct, ...wrongs.split("|")].forEach((label, j) => options.push({ id: stableId("option", `regional-${key}-${j}`), question_id: q.id, label, is_correct: j === 0, position: (j + i) % 4, explanation: null }));
+    clues.push({
+      id: stableId("clue", `regional-${key}`), country_id: countryId(iso2), category_id: cat("regional"), title: `Regionális: ${correct}`,
+      description: explanation, tips: null, difficulty, source_url: more.url, license: FACT_LICENSE, created_at: T0, updated_at: T0
+    });
+  });
 
   for (const l of LETTER_FACTS) {
     addCountryQ(`letters-${l.iso2}`, l.iso2, {
