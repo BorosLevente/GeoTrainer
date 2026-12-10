@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CalendarCheck, Flame, RotateCcw, Sparkles } from "lucide-react";
-import { Badge, EmptyState, PageHeader, ProgressBar, Stat, fmtDate, pct, secs } from "@/components/ui";
+import { ArrowRight, BookOpen, CalendarCheck, CheckCircle2, Circle, Flame, Rocket, RotateCcw, Sparkles } from "lucide-react";
+import { Badge, Disclosure, EmptyState, PageHeader, ProgressBar, Stat, fmtDate, pct, secs } from "@/components/ui";
 import { recommendationHref } from "@/lib/engine/recommendations";
 import { modeTitle } from "@/lib/practice/modes";
 import { getCtx } from "@/lib/server/auth/session";
@@ -15,11 +15,35 @@ export default async function Page() {
   const o = ins.analytics.overview;
   const has = o.total > 0;
   const name = (id: string) => ins.countryNames[id]?.name ?? "Ismeretlen";
+  // kezdő lépések: csak ténylegesen ellenőrizhető állapotok kapnak pipát
+  const steps = [
+    { done: o.total > 0, title: "Játszd le az első kört", text: "10 rövid kérdés, bármelyik módban. Minden válasz után megmutatjuk a helyes megoldást.", href: "/practice", cta: "Kör indítása" },
+    { done: o.sessions >= 3, title: "Teljesíts 3 kört", text: "Ennyi válaszból már látszik, mi megy jól és mi nem – az ajánlások ettől lesznek személyre szabottak.", href: "/practice", cta: "Gyakorlás" },
+    { done: !ctx.viewer!.isGuest, title: "Hozz létre fiókot", text: "Így az eredményeid megmaradnak, és más eszközön is eléred őket. A vendégként gyűjtött haladás átkerül.", href: "/register", cta: "Regisztráció" }
+  ];
+  const doneSteps = steps.filter((x) => x.done).length;
   const weak = ins.analytics.countryMastery.filter((m) => m.score !== null).sort((a, b) => (a.score ?? 0) - (b.score ?? 0)).slice(0, 5);
   return (
     <div className="space-y-6">
       <PageHeader eyebrow="Áttekintés" title={`Szia, ${ctx.viewer!.displayName}!`} description={has ? "Itt látod, hol tartasz és mit érdemes most gyakorolni." : "Kezdj egy rövid körrel – utána személyre szabott ajánlásokat kapsz."}
-        actions={<Link href="/practice" className="btn btn-primary"><Sparkles size={16} aria-hidden /> Új gyakorlás</Link>} />
+        actions={<Link href="/practice" className="btn btn-primary"><Sparkles size={16} aria-hidden /> Gyakorlás most</Link>} />
+
+      {doneSteps < steps.length && (
+        <Disclosure defaultOpen icon={<Rocket size={18} className="text-accent" aria-hidden />}
+          title={<span className="flex flex-wrap items-center gap-x-3 gap-y-1">Első lépések <span className="text-xs font-normal text-mute">{doneSteps} / {steps.length} kész</span></span>}>
+          <div className="mb-4 max-w-xs"><ProgressBar value={doneSteps / steps.length} label="Első lépések" /></div>
+          <ol className="grid gap-3 md:grid-cols-3">
+            {steps.map((st) => (
+              <li key={st.title} className={`rounded-xl border p-4 transition ${st.done ? "border-ok/30 bg-ok/5" : "border-line bg-bg/40 hover:border-brand/40"}`}>
+                <p className="flex items-center gap-2 font-medium text-ink">{st.done ? <CheckCircle2 size={18} className="text-ok" aria-label="Kész" /> : <Circle size={18} className="text-mute" aria-label="Hátravan" />}{st.title}</p>
+                <p className="mt-1 text-sm">{st.text}</p>
+                {!st.done && <Link href={st.href} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">{st.cta} <ArrowRight size={14} aria-hidden /></Link>}
+              </li>
+            ))}
+          </ol>
+          <p className="mt-4 flex items-center gap-2 text-xs"><BookOpen size={14} className="text-brand" aria-hidden /> Tipp: a <Link href="/lessons" className="text-brand hover:underline">Tananyagok</Link> és az <Link href="/countries" className="text-brand hover:underline">Országok</Link> oldalon kérdések nélkül is tanulhatsz.</p>
+        </Disclosure>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Pontosság" value={has ? pct(o.accuracy) : "–"} hint={has ? `${o.correct} / ${o.total} helyes` : "Még nincs válasz"} tone={has ? (o.accuracy >= 0.7 ? "ok" : o.accuracy < 0.4 ? "bad" : "brand") : undefined} />

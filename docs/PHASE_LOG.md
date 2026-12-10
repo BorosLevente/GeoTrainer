@@ -60,3 +60,7 @@ Formátum fázisonként: elkészült · tesztelve · eredmény · hibák · blok
 - **Javítás:** `onChange` csak akkor kerül átadásra, ha van kezelő (`components/ClueList.tsx`). Új E2E-teszt vendégként 12 fő oldalt és a kedvenc-gombot ellenőrzi (javítás nélkül elbukik).
 - **Google Maps nélkül** a Street View gyakorlási mód nem jelenik meg; a nyitólap 7 módot ír.
 - **Tesztelve:** lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 9/9 Playwright; helyben a valódi Supabase-adatbázissal vendégként 16 oldal hiba nélkül.
+
+## Dizájnfrissítés (2026-12-10)
+- **Elkészült:** „éjszakai földgömb” arculat: mélykék háttér finom szélességi/hosszúsági ráccsal, neon cián/zöld kiemelés, üveghatású kártyák, Space Grotesk címsorok. Görgetésre üvegessé váló felső sáv neon alsó vonallal és görgetési csíkkal (helyjelzővel és gyors „Új gyakorlás” gombbal), összecsukható oldalsáv-csoportok (a választás megmarad), animált mobilmenü (Esc bezárja), oldalváltási áttűnés, csontváz-betöltő, lenyíló GYIK, görgetésre előtűnő blokkok (tisztán CSS), animált drótváz-földgömb a nyitólapon, „Hogyan működik?” rész, „Első lépések” ellenőrzőlista az áttekintőn. Mozgáscsökkentés-beállításnál minden animáció kikapcsol.
+- **Tesztelve:** lint ✔, typecheck ✔, build ✔, 96/96 Vitest, 9/9 Playwright; böngészőben asztali és mobil nézet (nyitólap, bejelentkezés, áttekintő, gyakorlás, mobilmenü), konzolhiba nincs.
