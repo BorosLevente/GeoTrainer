@@ -2,11 +2,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BarChart3, ChevronDown, Compass, Dumbbell, LayoutDashboard, LogOut, Map, Menu, Search, Sparkles, UserPlus, X } from "lucide-react";
+import { ChevronDown, Compass, Dumbbell, LayoutDashboard, LogOut, Map, Menu, Search, Sparkles, UserPlus, X, BookOpen } from "lucide-react";
 import { ScrollHeader } from "@/components/motion/ScrollHeader";
 import { hu } from "@/lib/i18n/dictionaries";
 import { CommandPalette, type PaletteCountry } from "./CommandPalette";
-import { accountItems, isActive, navGroups, roleLabel, type NavGroup, type NavViewer } from "./nav";
+import { PRIMARY, accountItems, isActive, navGroups, roleLabel, type NavGroup, type NavViewer } from "./nav";
 
 /**
  * Az alkalmazás kerete: asztalon felső menüsor lenyíló menükkel, gyorskeresővel és profilmenüvel;
@@ -110,10 +110,10 @@ export function AppShell({ viewer, countries, children }: { viewer: NavViewer; c
   );
 
   const tabs = [
-    { href: "/dashboard", label: "Áttekintés", icon: LayoutDashboard },
+    { href: "/dashboard", label: "Főoldal", icon: LayoutDashboard },
     { href: "/map", label: "Térkép", icon: Map },
     { href: "/practice", label: "Gyakorlás", icon: Dumbbell, primary: true },
-    { href: "/stats", label: "Statisztika", icon: BarChart3 }
+    { href: "/lessons", label: "Tananyag", icon: BookOpen }
   ];
 
   return (
@@ -121,7 +121,14 @@ export function AppShell({ viewer, countries, children }: { viewer: NavViewer; c
       <ScrollHeader>
         <div ref={bar} className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 md:px-6">
           {brand}
-          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Fő navigáció">{groups.map(dropdown)}</nav>
+          <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Fő navigáció">
+            {PRIMARY.map((p) => {
+              const on = isActive(path, p.href);
+              return <Link key={p.href} href={p.href} aria-current={on ? "page" : undefined}
+                className={`relative rounded-lg px-3 py-2 text-sm font-bold transition-colors ${on ? "text-ink after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-brand" : "text-mute hover:text-ink"}`}>{p.label}</Link>;
+            })}
+            {dropdown({ key: "more", title: "Több", items: groups.flatMap((g) => g.items).filter((it) => it.href !== "/practice" && !PRIMARY.some((p) => p.href === it.href)) })}
+          </nav>
           <div className="ml-auto flex items-center gap-2">
             {searchButton}
             {viewer.isGuest && <Link href="/register" className="btn hidden xl:inline-flex">Fiók létrehozása</Link>}

@@ -13,7 +13,7 @@ test("vendég gyakorlás: kör indítása, szerveroldali visszajelzés, összes�
   await page.getByRole("button", { name: "Folytatás vendégként" }).click();
   await expect(page).toHaveURL(/\/practice/);
   await page.goto("/practice?count=3");
-  await page.getByRole("button", { name: "Kör indítása" }).click();
+  await page.getByRole("button", { name: "Indulás" }).click();
   await expect(page).toHaveURL(/\/practice\/[0-9a-f-]{36}/);
   for (let i = 0; i < 3; i++) {
     // a kör tartalma seedelt-véletlen: minden kérdéstípust kezelni kell

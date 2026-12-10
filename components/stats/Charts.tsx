@@ -5,8 +5,8 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
  * Egysorozatos diagramok (egy szín: brand), visszafogott rács/tengely, 2px vonal, 4px lekerekített oszlopvég, hover-tooltip.
  * Minden diagram mellett táblázatos nézet is van az oldalon (akadálymentesség).
  */
-const AXIS = "#5d6e82", GRID = "#e2e8f0", SERIES = "#16a34a";
-const tip = { contentStyle: { background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: 12, color: "#1c2b3a", fontSize: 12 }, cursor: { fill: "rgba(56,189,248,0.06)", stroke: "#16a34a", strokeWidth: 1 } };
+const AXIS = "#5d6e82", GRID = "#e8dfcd", SERIES = "#0f8b7d";
+const tip = { contentStyle: { background: "#ffffff", border: "1px solid #e8dfcd", borderRadius: 12, color: "#1c2b3a", fontSize: 12 }, cursor: { fill: "rgba(56,189,248,0.06)", stroke: "#0f8b7d", strokeWidth: 1 } };
 
 export interface Point { label: string; accuracy: number; total: number }
 

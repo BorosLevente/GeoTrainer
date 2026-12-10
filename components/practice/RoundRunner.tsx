@@ -160,7 +160,7 @@ export function RoundRunner({ initial, note, mapsKey, countries }: Props) {
               const isPending = pending && "optionId" in pending ? pending.optionId === c.id : pending && "countryId" in pending ? pending.countryId === c.id : pending && "regionId" in pending ? pending.regionId === c.id : false;
               return (
                 <button key={c.id} disabled={!!item.feedback || busy || removed} onClick={() => choose(optionAnswer(c.id))}
-                  className={`btn justify-start py-3 text-left ${removed ? "line-through opacity-40" : ""} ${isCorrect ? "border-ok bg-ok/10 text-ok" : ""} ${isChosenWrong ? "border-bad bg-bad/10 text-bad" : ""} ${isPending ? "border-brand bg-brand/10" : ""}`}>
+                  className={`btn h-auto min-w-0 justify-start whitespace-normal py-3 text-left font-semibold leading-snug ${removed ? "line-through opacity-40" : ""} ${isCorrect ? "border-ok bg-ok/10 text-ok" : ""} ${isChosenWrong ? "border-bad bg-bad/10 text-bad" : ""} ${isPending ? "border-brand bg-brand/10" : ""}`}>
                   <kbd className="rounded bg-bg px-1.5 text-xs text-mute">{i + 1}</kbd> {c.label}
                   {isCorrect && <Check size={16} className="ml-auto" aria-label="helyes" />}{isChosenWrong && <X size={16} className="ml-auto" aria-label="a te válaszod" />}
                 </button>

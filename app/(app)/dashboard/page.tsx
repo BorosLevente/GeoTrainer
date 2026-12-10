@@ -12,7 +12,7 @@ import { recentSessions } from "@/lib/server/services/practice";
 export const metadata = { title: "Áttekintés" };
 
 const QUICK = [
-  { mode: "clue", label: "Nyomok alapján", desc: "Vegyes, ellenőrzött nyomok", icon: Search, tone: "from-brand/25 to-brand/5 text-brand" },
+  { mode: "clue", label: "Vegyes kérdések", desc: "Bollard, oszlop, tábla, rendszám…", icon: Search, tone: "from-brand/25 to-brand/5 text-brand" },
   { mode: "lightning", label: "Villámkérdések", desc: "Gyors, időre", icon: Zap, tone: "from-amber-400/25 to-amber-400/5 text-amber-700" },
   { mode: "free_text", label: "Szabad válasz", desc: "Gépeld be a választ", icon: Keyboard, tone: "from-violet/25 to-violet/5 text-violet" },
   { mode: "map", label: "Térképes jelölés", desc: "Mutasd meg a térképen", icon: MapPin, tone: "from-accent/25 to-accent/5 text-accent" }
@@ -27,7 +27,7 @@ function Ring({ value, label, children }: { value: number; label: string; childr
         <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="8" className="text-panel2" />
         <circle cx="50" cy="50" r={r} fill="none" stroke="url(#ring-g)" strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - v)}
           style={{ transition: "stroke-dashoffset 1s ease-out" }} />
-        <defs><linearGradient id="ring-g"><stop offset="0%" stopColor="#16a34a" /><stop offset="100%" stopColor="#0ea5e9" /></linearGradient></defs>
+        <defs><linearGradient id="ring-g"><stop offset="0%" stopColor="#0f8b7d" /><stop offset="100%" stopColor="#2a6f9e" /></linearGradient></defs>
       </svg>
       <div className="text-center">{children}</div>
     </div>

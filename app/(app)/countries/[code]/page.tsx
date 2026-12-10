@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ClueList } from "@/components/ClueList";
 import { Badge, PageHeader, ProgressBar, pct } from "@/components/ui";
+import { GuideView } from "@/components/guides/GuideView";
+import { loadGuide } from "@/lib/guides";
 import { getCtx } from "@/lib/server/auth/session";
 import { loadComparisons, loadCountries, loadRegions } from "@/lib/server/services/catalog";
 import { clueCards, countryOverview } from "@/lib/server/services/explore";
@@ -12,9 +14,10 @@ export default async function Page(props: { params: Promise<{ code: string }> })
   const countries = await loadCountries(ctx.store);
   const c = countries.find((x) => x.iso2.toLowerCase() === params.code.toLowerCase());
   if (!c) notFound();
-  const [{ clues, favorites }, regions, comparisons, overview, coverage] = await Promise.all([
+  const [{ clues, favorites }, regions, comparisons, overview, coverage, guide] = await Promise.all([
     clueCards(ctx, { country_id: c.id }), loadRegions(ctx.store, c.id), loadComparisons(ctx.store), countryOverview(ctx),
-    ctx.store.list("coverage_records", { where: { country_id: c.id }, order: [{ col: "checked_at", asc: false }], limit: 1 })
+    ctx.store.list("coverage_records", { where: { country_id: c.id }, order: [{ col: "checked_at", asc: false }], limit: 1 }),
+    loadGuide(c.iso2)
   ]);
   const me = overview.find((o) => o.id === c.id);
   const related = comparisons.filter((x) => x.country_a_id === c.id || x.country_b_id === c.id);
@@ -41,7 +44,8 @@ export default async function Page(props: { params: Promise<{ code: string }> })
         <section className="card"><h2 className="mb-2 font-semibold">Régiók ({regions.length})</h2>
           <div className="flex flex-wrap gap-1.5">{regions.map((r) => <Badge key={r.id}>{r.name_hu}</Badge>)}</div></section>
       )}
-      <section><h2 className="mb-3 font-semibold">Tananyagok</h2><ClueList clues={clues} favoriteIds={favorites} emptyText="Ehhez az országhoz még nincs tananyag." /></section>
+      {guide && <section className="card"><h2 className="mb-4 text-2xl">Teljes országútmutató</h2><GuideView guide={guide} /></section>}
+      <section><h2 className="mb-3 font-semibold">Gyors jegyek</h2><ClueList clues={clues} favoriteIds={favorites} emptyText="Ehhez az országhoz még nincs tananyag." /></section>
       {(c.source_url || c.license) && <p className="break-words text-xs text-mute">Adatforrás: {c.source_url ?? "–"} · Licenc: {c.license ?? "–"}</p>}
     </div>
   );

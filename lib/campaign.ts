@@ -2,18 +2,18 @@
 export interface Unit { key: string; title: string; subtitle: string; color: string; countries: string[] }
 
 export const UNITS: Unit[] = [
-  { key: "ce", title: "Indulás: Közép-Európa", subtitle: "Otthonról indulunk", color: "#16a34a", countries: ["HU", "AT", "SK", "CZ", "PL", "DE", "LI"] },
-  { key: "we", title: "Nyugat-Európa", subtitle: "Sárga rendszámok, vörös kerékpárutak", color: "#0ea5e9", countries: ["FR", "BE", "NL", "LU", "CH", "GB", "IE", "AD", "MC"] },
-  { key: "se", title: "Dél-Európa", subtitle: "Napfény, olajfák, hegyi utak", color: "#f59e0b", countries: ["IT", "ES", "PT", "GR", "MT", "CY", "SM"] },
-  { key: "bk", title: "Balkán", subtitle: "Cirill és latin betűk keverednek", color: "#8b5cf6", countries: ["SI", "HR", "BA", "RS", "ME", "AL", "MK", "BG", "RO", "XK"] },
-  { key: "ne", title: "Észak és Kelet", subtitle: "Fenyvesek, sárga felezővonalak", color: "#e11d48", countries: ["DK", "NO", "SE", "FI", "IS", "EE", "LV", "LT", "UA", "BY", "MD", "RU", "TR"] },
-  { key: "na", title: "Észak- és Közép-Amerika", subtitle: "Mérföldek és STOP/ALTO táblák", color: "#0ea5e9", countries: ["US", "CA", "MX", "GT", "CR", "PA", "DO", "PR"] },
-  { key: "sa", title: "Dél-Amerika", subtitle: "Mercosur-rendszámok", color: "#16a34a", countries: ["BR", "AR", "CL", "UY", "PE", "BO", "EC", "CO"] },
-  { key: "ea", title: "Kelet-Ázsia", subtitle: "Hangul, kandzsi, hagyományos írásjegyek", color: "#e11d48", countries: ["JP", "KR", "TW", "HK", "MN"] },
-  { key: "sea", title: "Délkelet- és Dél-Ázsia", subtitle: "Kanyargós írások, bal oldali forgalom", color: "#f59e0b", countries: ["TH", "KH", "LA", "MY", "SG", "ID", "PH", "IN", "BD", "LK", "BT"] },
-  { key: "me", title: "Közel-Kelet és Közép-Ázsia", subtitle: "Sivatag és sztyepp", color: "#8b5cf6", countries: ["IL", "JO", "AE", "QA", "KZ", "KG"] },
-  { key: "af", title: "Afrika", subtitle: "Vörös földutak, szavanna", color: "#f59e0b", countries: ["ZA", "BW", "LS", "SZ", "NA", "KE", "UG", "RW", "GH", "NG", "SN", "TN"] },
-  { key: "oc", title: "Óceánia", subtitle: "Kenguruk és maori helynevek", color: "#0ea5e9", countries: ["AU", "NZ"] }
+  { key: "ce", title: "Indulás: Közép-Európa", subtitle: "Otthonról indulunk", color: "#0f8b7d", countries: ["HU", "AT", "SK", "CZ", "PL", "DE", "LI"] },
+  { key: "we", title: "Nyugat-Európa", subtitle: "Sárga rendszámok, vörös kerékpárutak", color: "#2a6f9e", countries: ["FR", "BE", "NL", "LU", "CH", "GB", "IE", "AD", "MC", "IM", "JE", "GI"] },
+  { key: "se", title: "Dél-Európa", subtitle: "Napfény, olajfák, hegyi utak", color: "#c98a1e", countries: ["IT", "ES", "PT", "GR", "MT", "CY", "SM"] },
+  { key: "bk", title: "Balkán", subtitle: "Cirill és latin betűk keverednek", color: "#5b6bd6", countries: ["SI", "HR", "BA", "RS", "ME", "AL", "MK", "BG", "RO", "XK"] },
+  { key: "ne", title: "Észak és Kelet", subtitle: "Fenyvesek, sárga felezővonalak", color: "#b9472a", countries: ["DK", "NO", "SE", "FI", "IS", "EE", "LV", "LT", "UA", "BY", "MD", "RU", "TR", "FO", "SJ"] },
+  { key: "na", title: "Észak- és Közép-Amerika", subtitle: "Mérföldek és STOP/ALTO táblák", color: "#2a6f9e", countries: ["US", "CA", "MX", "GT", "CR", "PA", "DO", "PR", "VI", "BM", "GL"] },
+  { key: "sa", title: "Dél-Amerika", subtitle: "Mercosur-rendszámok", color: "#0f8b7d", countries: ["BR", "AR", "CL", "UY", "PE", "BO", "EC", "CO", "CW"] },
+  { key: "ea", title: "Kelet-Ázsia", subtitle: "Hangul, kandzsi, hagyományos írásjegyek", color: "#b9472a", countries: ["JP", "KR", "TW", "HK", "MN", "MO"] },
+  { key: "sea", title: "Délkelet- és Dél-Ázsia", subtitle: "Kanyargós írások, bal oldali forgalom", color: "#c98a1e", countries: ["TH", "KH", "LA", "MY", "SG", "ID", "PH", "IN", "BD", "LK", "BT", "VN", "NP", "PK", "IO"] },
+  { key: "me", title: "Közel-Kelet és Közép-Ázsia", subtitle: "Sivatag és sztyepp", color: "#5b6bd6", countries: ["IL", "JO", "AE", "QA", "KZ", "KG", "OM", "LB"] },
+  { key: "af", title: "Afrika", subtitle: "Vörös földutak, szavanna", color: "#c98a1e", countries: ["ZA", "BW", "LS", "SZ", "NA", "KE", "UG", "RW", "GH", "NG", "SN", "TN", "EG", "ML", "TZ", "MG", "RE"] },
+  { key: "oc", title: "Óceánia", subtitle: "Kenguruk és maori helynevek", color: "#2a6f9e", countries: ["AU", "NZ", "GU", "MP", "AS", "CC", "VU", "CX"] }
 ];
 
 export const PASS_STEP = 0.6;

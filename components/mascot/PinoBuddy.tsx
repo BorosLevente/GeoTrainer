@@ -26,7 +26,7 @@ export function PinoBuddy() {
   const [hidden, setHidden] = useState(true);
   const [open, setOpen] = useState(false);
   useEffect(() => { queueMicrotask(() => { setHidden(localStorage.getItem(KEY) === "1"); setOpen(true); }); }, [path]);
-  if (hidden || path.startsWith("/practice/")) return null;
+  if (hidden || path.startsWith("/practice")) return null;
   const tip = Object.entries(TIPS).find(([k]) => path.startsWith(k))?.[1] ?? GENERIC[path.length % GENERIC.length];
   return (
     <div className="pointer-events-none fixed bottom-24 left-3 z-30 flex items-end gap-1 md:bottom-4">

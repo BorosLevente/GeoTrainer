@@ -24,3 +24,6 @@
 - Supabase-ben az új tartalomhoz a `supabase/seed.sql` újrafuttatása kell (idempotens, meglévő sorokat nem ír felül).
 - A kampány a felhasználó összes kísérletét lekéri; nagyon sok kísérletnél (Supabase alapértelmezett 1000 soros limit) a régi körök kimaradhatnak a számításból.
 - Windows alatt a zászló-emojik helyett országkód betűk jelennek meg a kampány-ösvényen.
+
+- Plonk It-képek: a képszerver hotlink-védett; a letöltéshez a Plonk It üzemeltetőjének kifejezett technikai hozzájárulása (pl. képcsomag vagy engedélyezett letöltés) kell, utána `PLONKIT_IMAGES=1 node scripts/import-plonkit.mjs`.
+- Az útmutatók és a belőlük generált kérdés-opciók angol nyelvűek (fordítás: „Magyar fordítás (Google)” link). Bosznia-Hercegovina, Moldova, Koszovó útmutatója nem volt elérhető az importnál.

@@ -27,7 +27,7 @@ export const WORLD_COUNTRY_FACTS: [string, string | null, string, string | null,
 ];
 
 /** Bal oldali közlekedésű országok az adatbázisban (a többi jobb oldali). */
-export const LEFT_HAND = new Set(["GB", "IE", "MT", "CY", "JP", "HK", "TH", "MY", "SG", "ID", "IN", "BD", "LK", "BT", "ZA", "BW", "LS", "SZ", "NA", "KE", "UG", "AU", "NZ"]);
+export const LEFT_HAND = new Set(["GB", "IE", "MT", "CY", "JP", "HK", "TH", "MY", "SG", "ID", "IN", "BD", "LK", "BT", "ZA", "BW", "LS", "SZ", "NA", "KE", "UG", "AU", "NZ", "BM", "CX", "IM", "JE", "MO", "NP", "PK", "TZ", "VI", "FJ", "WS", "TO", "CK", "PG", "JM", "BB", "TT", "BS", "SR", "GY", "FK", "PN", "MU", "CC"]);
 
 /**
  * Országos jegyek: [ISO2, kategória-slug, nehézség, jel leírása, 3 rossz válasz (ISO2, vesszővel), certainty, illusztráció (public/meta/*.svg)].

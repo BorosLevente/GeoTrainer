@@ -4,10 +4,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // „éjszakai földgömb”: mélykék alap, neon cián / zöld kiemelés, ibolya másodszín
-        bg: "#f3f8fd", panel: "#ffffff", panel2: "#eef4fa", line: "#dbe4ee",
-        ink: "#1c2b3a", mute: "#5d6e82", brand: "#16a34a", "brand-dark": "#0f7a36", accent: "#0ea5e9", "accent-dark": "#0377ad", violet: "#8b5cf6",
-        sun: "#f59e0b", ok: "#16a34a", bad: "#e11d48"
+        // „Atlasz” arculat: meleg papírszín, mély türkiz fő szín, terrakotta kiemelés
+        bg: "#f5f1e8", panel: "#fffdf8", panel2: "#f0eadd", line: "#e3d9c6",
+        ink: "#1d2a3a", mute: "#62676f", brand: "#0f8b7d", "brand-dark": "#0b6b60", accent: "#b9472a", "accent-dark": "#933720", violet: "#5b6bd6",
+        sun: "#e39b2d", ok: "#1f9d55", bad: "#d33a3a"
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
@@ -18,7 +18,7 @@ const config: Config = {
         neon: "0 8px 24px -10px rgba(22,163,74,.55)",
         "neon-sm": "0 4px 14px -6px rgba(22,163,74,.5)",
         "neon-green": "0 8px 24px -10px rgba(14,165,233,.55)",
-        glass: "0 2px 0 #dbe4ee, 0 12px 30px -18px rgba(28,43,58,.35)"
+        glass: "0 1px 0 #e3d9c6, 0 14px 30px -22px rgba(29,42,58,.45)"
       },
       keyframes: {
         "page-in": { from: { opacity: "0", transform: "translateY(10px)" }, to: { opacity: "1", transform: "none" } },

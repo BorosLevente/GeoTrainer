@@ -110,7 +110,7 @@ export default async function Landing() {
                 <h3 className="text-xl font-semibold">7 gyakorlási mód</h3>
                 <p className="mt-2 max-w-lg text-mute">Válts a módok között aszerint, mire van kedved: gyors villámkérdések, térképes jelölés, szabad válasz vagy a hasonló országok célzott összehasonlítása.</p>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  {["Nyomok alapján", "Összehasonlítás", "Hibák ismétlése", "Villámkérdések", "Szabad válasz", "Régiók", "Térképes jelölés"].map((m) => <span key={m} className="chip">{m}</span>)}
+                  {["Vegyes kérdések", "Összehasonlítás", "Hibák ismétlése", "Villámkérdések", "Szabad válasz", "Régiók", "Térképes jelölés"].map((m) => <span key={m} className="chip">{m}</span>)}
                 </div>
               </article>
               {FEATURES.filter((f) => f.title !== "7 gyakorlási mód").map((f) => (

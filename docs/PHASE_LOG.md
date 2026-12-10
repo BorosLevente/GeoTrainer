@@ -76,3 +76,13 @@ Formátum fázisonként: elkészült · tesztelve · eredmény · hibák · blok
 - `/campaign`: 12 egység, országonkénti állomások (≥60%), egységvégi teszt (≥70%); állapot a befejezett körökből (nincs új migráció).
 - Kérdésbank: 46 → 98 ország (Street View-lefedett Amerika, Ázsia, Afrika, Óceánia), ~480 kérdés: hívószám/domain/jelzés, közlekedési oldal, meta-jegyek (bollard, oszlop, tábla, felfestés, rendszám, írás) és regionális kérdések (pl. Texas FM-utak, Québec, Dél-Tirol). Saját megfogalmazás; a Plonkit csak „további olvasnivaló” link.
 - Képes mód Maps-kulcs nélkül is működik: 12 saját SVG-illusztráció (`public/meta`).
+
+## Plonk It-útmutatók, országlap, saját „Atlasz” arculat, egyszerűbb gyakorlás (2026-12-10)
+- `scripts/import-plonkit.mjs`: 122 ország teljes Plonk It-útmutatója (szöveg, a tulajdonos engedélyével, CC BY-NC-SA 4.0, forrásmegjelöléssel) → `lib/guides/data/*.json`.
+  Képletöltés csak `PLONKIT_IMAGES=1`-gyel; a Plonk It képei hotlink-védettek (403), ezért most minden tippnél Street View- és Plonk It-hivatkozás jelenik meg.
+- Térkép: kattintásra jobbról becsúszó országlap elhomályosított háttérrel (háttérre kattintva / Esc-re bezárul). Tananyagok: országkönyvtár kereséssel; országoldal: teljes útmutató.
+- Kérdések: ~2500 (Magyarország 43). Új: „Mi X hívószáma/domainje/jelzése?” és útmutató-alapú „melyik leírás igaz X-re?” kérdések; egyországos körben nincs triviális „melyik ország?” kérdés.
+- Gyakorlás: 3 lépéses beállító (mód → országok → kérdésszám), a kérdésszám az elérhetőhöz igazodik, mindig látható indítósáv.
+- Menü: 4 közvetlen menüpont + „Több”. Saját arculat: papírszín + topográfiai minta, türkiz/terrakotta, Bricolage Grotesque + Figtree.
+- Új funkciók: Tanulókártyák (`/flashcards`), Ország vs. ország (`/versus`).
+- `npm run seed:sql` most `supabase/seed-parts/part-XX.sql` részeket is készít (Supabase SQL Editor méretkorlát).

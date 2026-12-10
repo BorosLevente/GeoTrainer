@@ -5,10 +5,10 @@
 const MERIDIANS = [0, 1, 2, 3, 4, 5];
 const PARALLELS = [-120, -80, -40, 0, 40, 80, 120];
 const PINS = [
-  { x: 150, y: 150, c: "#f59e0b", d: "0s" },
-  { x: 255, y: 205, c: "#16a34a", d: ".8s" },
+  { x: 150, y: 150, c: "#e39b2d", d: "0s" },
+  { x: 255, y: 205, c: "#0f8b7d", d: ".8s" },
   { x: 190, y: 265, c: "#8b5cf6", d: "1.6s" },
-  { x: 120, y: 225, c: "#16a34a", d: "2.2s" }
+  { x: 120, y: 225, c: "#0f8b7d", d: "2.2s" }
 ];
 
 export function Globe({ className = "" }: { className?: string }) {
@@ -23,8 +23,8 @@ export function Globe({ className = "" }: { className?: string }) {
             <stop offset="100%" stopColor="#4fb3ee" />
           </radialGradient>
           <linearGradient id="g-line" x1="0" x2="1" y1="0" y2="1">
-            <stop offset="0%" stopColor="#16a34a" />
-            <stop offset="100%" stopColor="#0ea5e9" />
+            <stop offset="0%" stopColor="#0f8b7d" />
+            <stop offset="100%" stopColor="#2a6f9e" />
           </linearGradient>
           <clipPath id="g-clip"><circle cx="200" cy="200" r="160" /></clipPath>
         </defs>
@@ -39,7 +39,7 @@ export function Globe({ className = "" }: { className?: string }) {
               style={{ transformBox: "fill-box", transformOrigin: "center", animationDelay: `${-i * 1.5}s` }} />
           ))}
         </g>
-        <circle cx="200" cy="200" r="160" fill="none" stroke="#0ea5e9" strokeOpacity=".8" strokeWidth="1.5" />
+        <circle cx="200" cy="200" r="160" fill="none" stroke="#2a6f9e" strokeOpacity=".8" strokeWidth="1.5" />
         <g className="origin-center animate-spin-slow" style={{ transformBox: "view-box", transformOrigin: "200px 200px" }}>
           <ellipse cx="200" cy="200" rx="190" ry="60" fill="none" stroke="#8b5cf6" strokeOpacity=".35" strokeDasharray="2 6" transform="rotate(-20 200 200)" />
           <circle cx="388" cy="170" r="4" fill="#8b5cf6" />

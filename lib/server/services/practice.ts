@@ -72,6 +72,8 @@ export function filterPool(questions: FullQuestion[], mode: string, s: RoundRequ
     if (mode === "compare") {
       if (s.countryIds.length < 2 || !q.countryIds.length || !q.countryIds.every((id) => s.countryIds.includes(id))) return false;
     } else if (s.countryIds.length && !q.countryIds.some((id) => s.countryIds.includes(id))) return false;
+    // Egy ország gyakorlásakor a „melyik ország?” kérdés triviális lenne (a válasz mindig a kiválasztott ország).
+    if (mode !== "region" && mode !== "compare" && s.countryIds.length === 1 && (q.type === "country" || q.tags.some((t) => t === "which-country" || t === "megkulonbozteto"))) return false;
     if (s.continent && !q.countryIds.every((id) => continentOf.get(id) === s.continent)) return false;
     if (mode === "region" && s.regionCountryId && !q.countryIds.includes(s.regionCountryId)) return false;
     if (s.categoryIds.length && (!q.category_id || !s.categoryIds.includes(q.category_id))) return false;

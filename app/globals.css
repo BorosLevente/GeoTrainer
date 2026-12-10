@@ -1,41 +1,41 @@
 @tailwind base; @tailwind components; @tailwind utilities;
-:root { color-scheme: light; interpolate-size: allow-keywords; --font-display: var(--font-sans); }
-html { scroll-behavior: smooth; scrollbar-color: #b9c9da transparent; scrollbar-width: thin; }
+:root { color-scheme: light; interpolate-size: allow-keywords; }
+html { scroll-behavior: smooth; scrollbar-color: #cdbfa6 transparent; scrollbar-width: thin; }
 body {
   @apply bg-bg text-ink font-sans antialiased;
-  background-image: linear-gradient(180deg, #dff1ff 0%, #eef7ff 280px, #f3f8fd 620px);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600'%3E%3Cg fill='none' stroke='%230f8b7d' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M-20 120c80-40 160 30 240-10s150-60 230 0 120 40 170 10'/%3E%3Cpath d='M-20 160c90-40 150 40 240 0s160-50 230 10 110 30 170 0'/%3E%3Cpath d='M-20 200c90-30 160 40 250 0s150-40 220 20 120 30 170 0'/%3E%3Cpath d='M-20 400c70 30 150-40 230 0s170 50 240 0 110-30 170 0'/%3E%3Cpath d='M-20 440c80 30 140-40 230 5s170 40 240-5 110-25 170 5'/%3E%3Ccircle cx='450' cy='300' r='40'/%3E%3Ccircle cx='450' cy='300' r='70'/%3E%3Ccircle cx='450' cy='300' r='100'/%3E%3Ccircle cx='120' cy='300' r='30'/%3E%3Ccircle cx='120' cy='300' r='55'/%3E%3C/g%3E%3C/svg%3E"), radial-gradient(1200px 600px at 85% -10%, #e4f1ec 0%, transparent 60%);
   background-attachment: fixed;
 }
 /* lassan úszó, puha „felhők” a háttérben */
 body::before, body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; border-radius: 9999px; filter: blur(40px); opacity: .6; }
-body::before { width: 520px; height: 220px; top: 8%; left: -10%; background: #ffffff; animation: drift 38s ease-in-out infinite alternate; }
-body::after { width: 420px; height: 180px; top: 40%; right: -8%; background: #d1fae5; animation: drift 46s ease-in-out infinite alternate-reverse; }
+body::before { width: 520px; height: 220px; top: 8%; left: -10%; background: #fffaf0; animation: drift 38s ease-in-out infinite alternate; }
+body::after { width: 420px; height: 180px; top: 40%; right: -8%; background: #d7ece6; animation: drift 46s ease-in-out infinite alternate-reverse; }
 @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(18vw, 4vh); } }
 h1, h2, h3 { @apply font-display font-extrabold; }
-::selection { background: rgba(22, 163, 74, 0.25); }
+::selection { background: rgba(15, 139, 125, 0.25); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { background: #c6d4e2; border-radius: 999px; border: 2px solid #f3f8fd; }
-::-webkit-scrollbar-thumb:hover { background: #16a34a; }
+::-webkit-scrollbar-thumb { background: #d6c9b1; border-radius: 999px; border: 2px solid #f5f1e8; }
+::-webkit-scrollbar-thumb:hover { background: #0f8b7d; }
 ::-webkit-scrollbar-track { background: transparent; }
 
 @layer components {
   /* üveghatású kártya: áttetsző panel, finom felső fény, hoverre neon keret */
-  .card { @apply relative rounded-2xl border-2 border-line bg-panel p-5 shadow-glass; }
+  .card { @apply relative rounded-2xl border border-line bg-panel p-5 shadow-glass; }
   .card-hover { @apply transition duration-200 hover:-translate-y-1 hover:border-brand/50; }
   .glow-border { position: relative; }
   .glow-border::before {
     content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
-    background: linear-gradient(120deg, #16a34a, #0ea5e9, #8b5cf6);
+    background: linear-gradient(120deg, #0f8b7d, #2a6f9e, #b9472a);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   }
-  .btn { @apply inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-line bg-panel px-4 py-2 text-sm font-extrabold uppercase tracking-wide text-ink/80 transition duration-150 hover:bg-panel2 hover:text-ink active:translate-y-[2px] active:border-b-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50 disabled:active:translate-y-0; }
-  .btn-primary { @apply border-brand border-b-brand-dark bg-brand text-white hover:bg-[#19b553] hover:text-white; }
+  .btn { @apply inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-xl border border-line bg-panel px-4 py-2 text-sm font-bold text-ink/85 shadow-[0_1px_0_#e3d9c6] transition duration-150 hover:-translate-y-px hover:border-ink/25 hover:text-ink active:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0; }
+  .btn-primary { @apply border-brand-dark bg-brand text-white shadow-[0_8px_18px_-10px_rgba(15,139,125,.9)] hover:border-brand-dark hover:bg-brand-dark hover:text-white; }
   .btn-danger { @apply border-bad/40 text-bad hover:bg-bad/10; }
   .btn-ghost { @apply border-transparent bg-transparent normal-case tracking-normal hover:bg-panel2; }
-  .input { @apply w-full rounded-2xl border-2 border-line bg-panel2/60 px-3 py-2.5 text-sm transition placeholder:text-mute focus:border-accent focus:bg-panel focus:outline-none; }
+  .input { @apply w-full rounded-xl border border-line bg-panel px-3 py-2.5 text-sm transition placeholder:text-mute focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/15; }
   .label { @apply mb-1 block text-sm text-mute; }
   .err { @apply mt-1 text-xs text-bad; }
-  .chip { @apply rounded-full border-2 border-line bg-panel px-3 py-1 text-xs font-bold text-mute transition hover:border-brand/60 hover:text-ink; }
+  .chip { @apply rounded-full border border-line bg-panel px-3 py-1 text-xs font-bold text-mute transition hover:border-brand/60 hover:text-ink; }
   .chip-on { @apply border-brand bg-brand/10 text-brand; }
   .table { @apply w-full text-left text-sm; }
   .table th { @apply border-b border-line px-3 py-2 text-xs font-semibold uppercase tracking-wide text-mute; }
@@ -44,17 +44,17 @@ h1, h2, h3 { @apply font-display font-extrabold; }
   .prose-geo p { @apply mb-3 text-sm leading-relaxed text-ink/90; }
   .prose-geo h2 { @apply mb-2 mt-6 text-lg font-semibold; }
   .prose-geo ul { @apply mb-3 list-disc space-y-1 pl-5 text-sm text-ink/90; }
-  .neon-text { @apply bg-gradient-to-r from-brand via-accent to-violet bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-pan; }
+  .neon-text { @apply bg-gradient-to-r from-brand via-[#2a6f9e] to-accent bg-[length:200%_auto] bg-clip-text text-transparent animate-gradient-pan; }
   .eyebrow { @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-brand; }
   .eyebrow::before { content: ""; @apply h-2 w-2 rounded-full bg-sun; }
 
   /* görgetésre reagáló felső sáv: átlátszóból üveg + neon alsó vonal; a progress-csík a görgetés arányát mutatja */
   .scroll-header { @apply sticky top-0 z-30 border-b border-transparent transition-[background-color,border-color,box-shadow,padding] duration-300; }
   .scroll-header[data-scrolled="true"] { @apply border-line bg-panel/90 backdrop-blur-xl; box-shadow: 0 8px 24px -16px rgba(28, 43, 58, 0.4); }
-  .scroll-progress { @apply pointer-events-none absolute inset-x-0 bottom-[-2px] h-[3px] origin-left rounded-full bg-gradient-to-r from-brand via-accent to-violet; transform: scaleX(0); }
+  .scroll-progress { @apply pointer-events-none absolute inset-x-0 bottom-[-2px] h-[3px] origin-left rounded-full bg-gradient-to-r from-brand to-accent; transform: scaleX(0); }
 
   /* lenyíló blokk (natív <details>, billentyűzettel és képernyőolvasóval is működik) */
-  .disclosure { @apply rounded-2xl border-2 border-line bg-panel shadow-glass transition-colors; }
+  .disclosure { @apply rounded-2xl border border-line bg-panel shadow-glass transition-colors; }
   .disclosure[open] { @apply border-brand/40; }
   .disclosure > summary { @apply flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl2 px-5 py-4 font-medium transition-colors hover:text-brand; }
   .disclosure > summary::-webkit-details-marker { display: none; }
@@ -68,7 +68,7 @@ h1, h2, h3 { @apply font-display font-extrabold; }
   .collapse-grid[data-open="true"] { grid-template-rows: 1fr; }
   .collapse-grid > * { overflow: hidden; min-height: 0; }
 
-  .skeleton { @apply relative overflow-hidden rounded-2xl bg-[#e3ecf5]; }
+  .skeleton { @apply relative overflow-hidden rounded-2xl bg-[#ece4d4]; }
   .skeleton::after { content: ""; @apply absolute inset-0 -translate-x-full animate-shimmer bg-gradient-to-r from-transparent via-white/70 to-transparent; }
 }
 
@@ -78,7 +78,7 @@ h1, h2, h3 { @apply font-display font-extrabold; }
   @keyframes reveal { from { opacity: 0; transform: translateY(28px) scale(.98); } to { opacity: 1; transform: none; } }
 }
 
-.snowflake { position: absolute; top: -12px; border-radius: 9999px; background: #fff; box-shadow: 0 0 4px rgba(14, 165, 233, .55); animation-name: snowfall, sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+.snowflake { position: absolute; top: -12px; border-radius: 9999px; background: #fff; box-shadow: 0 0 4px rgba(29, 42, 58, .35); animation-name: snowfall, sway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
 @keyframes snowfall { to { transform: translateY(105vh); } }
 @keyframes sway { from { margin-left: -14px; } to { margin-left: 14px; } }
 

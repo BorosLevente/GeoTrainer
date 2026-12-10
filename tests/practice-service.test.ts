@@ -35,7 +35,7 @@ describe("gyakorlási kör – szerveroldali motor", () => {
 
   it("a válasz szerveroldalon ellenőrzött, idempotens, és a statisztika csak egyszer számolja", async () => {
     const store = freshStore(); const ctx = await ctxFor(store, "student");
-    const r = await createRound(ctx, { mode: "clue", count: 5, countryIds: [countryId("HU")] }, opts);
+    const r = await createRound(ctx, { mode: "clue", count: 5, countryIds: [countryId("HU"), countryId("AT")] }, opts);
     const view = await getRound(ctx, r.sessionId);
     const item = view.items.find((i) => i.type === "country")!;
     const hu = countryId("HU");
@@ -76,7 +76,7 @@ describe("gyakorlási kör – szerveroldali motor", () => {
 
   it("villámkérdés: az időkorlát túllépése szerveroldalon is hibás válasz", async () => {
     const store = freshStore(); const ctx = await ctxFor(store, "student");
-    const r = await createRound(ctx, { mode: "lightning", count: 3, countryIds: [countryId("HU")] }, opts);
+    const r = await createRound(ctx, { mode: "lightning", count: 12, countryIds: [countryId("HU"), countryId("AT")] }, opts);
     const view = await getRound(ctx, r.sessionId);
     expect(view.timeLimitS).toBe(10);
     const item = view.items.find((i) => i.type === "country")!;
@@ -96,12 +96,17 @@ describe("gyakorlási kör – szerveroldali motor", () => {
 
   it("szabad válasz: a beírt országnév (ékezet nélkül, elírással) elfogadott, más ország neve nem", async () => {
     const store = freshStore(); const ctx = await ctxFor(store, "student");
-    const r = await createRound(ctx, { mode: "free_text", count: 4, countryIds: [countryId("HU")] }, opts);
+    const r = await createRound(ctx, { mode: "free_text", count: 8, countryIds: [countryId("HU"), countryId("AT")] }, opts);
     const view = await getRound(ctx, r.sessionId);
+    const qc = await store.list("question_countries");
+    const countryOf = (qid: string) => qc.find((x) => x.question_id === qid)?.country_id;
     const items = view.items.filter((i) => i.type === "country");
     expect(items.length).toBeGreaterThan(1);
-    expect((await submitAnswer(ctx, r.sessionId, { index: items[0].index, answer: { kind: "text", text: "magyarorszag" }, timeMs: 2000 })).feedback.correct).toBe(true);
-    expect((await submitAnswer(ctx, r.sessionId, { index: items[1].index, answer: { kind: "text", text: "Ausztria" }, timeMs: 2000 })).feedback.correct).toBe(false);
+    const [a, b] = items;
+    const nameOf = (id?: string) => (id === countryId("HU") ? "magyarorszag" : "Ausztria");
+    const wrongOf = (id?: string) => (id === countryId("HU") ? "Ausztria" : "magyarorszag");
+    expect((await submitAnswer(ctx, r.sessionId, { index: a.index, answer: { kind: "text", text: nameOf(countryOf(a.questionId)) }, timeMs: 2000 })).feedback.correct).toBe(true);
+    expect((await submitAnswer(ctx, r.sessionId, { index: b.index, answer: { kind: "text", text: wrongOf(countryOf(b.questionId)) }, timeMs: 2000 })).feedback.correct).toBe(false);
   });
 
   it("régió mód: a régiós kérdések lehetőségei ugyanazon ország régiói", async () => {
@@ -151,11 +156,21 @@ describe("gyakorlási kör – szerveroldali motor", () => {
     const store = freshStore(); const ctx = await ctxFor(store, "student");
     const r0 = await createRound(ctx, { mode: "clue", count: 3 }, opts);
     await expect(useHint(ctx, r0.sessionId, 0)).rejects.toThrow(/segítség ki van kapcsolva/);
-    const r = await createRound(ctx, { mode: "clue", count: 5, hints: true, countryIds: [countryId("PL")] }, opts);
+    const r = await createRound(ctx, { mode: "clue", count: 5, hints: true, countryIds: [countryId("PL"), countryId("CZ")] }, opts);
     const view = await getRound(ctx, r.sessionId);
     const item = view.items.find((i) => i.type === "country")!;
     const { removed } = await useHint(ctx, r.sessionId, item.index);
     expect(removed).toHaveLength(2);
     expect(removed).not.toContain(countryId("PL"));
+  });
+});
+
+describe("egyországos kör", () => {
+  it("nem ad „melyik ország?” kérdést, ha csak egy ország van kiválasztva", async () => {
+    const store = freshStore(); const ctx = await ctxFor(store, "student");
+    const r = await createRound(ctx, { mode: "clue", count: 15, countryIds: [countryId("HU")] }, opts);
+    const view = await getRound(ctx, r.sessionId);
+    expect(view.items.length).toBeGreaterThanOrEqual(10);
+    for (const it of view.items) expect(it.type).not.toBe("country");
   });
 });

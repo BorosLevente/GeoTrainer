@@ -42,7 +42,7 @@ export default async function Page() {
               const locked = n.state === "locked";
               const body = (
                 <span className={`relative grid h-[72px] w-[72px] place-items-center rounded-full border-b-[6px] text-3xl transition ${locked ? "border-[#c9d4df] bg-[#e3ebf2] grayscale" : n.state === "done" ? "border-black/20 text-white hover:brightness-110" : "border-black/20 text-white hover:-translate-y-0.5"}`}
-                  style={locked ? undefined : { background: n.state === "done" ? "#f59e0b" : u.color }}>
+                  style={locked ? undefined : { background: n.state === "done" ? "#e39b2d" : u.color }}>
                   <span aria-hidden>{flag(n.iso2)}</span>
                   {n.state === "done" && <Check size={18} className="absolute -right-1 -top-1 rounded-full bg-ok p-0.5 text-white" aria-hidden />}
                   {locked && <Lock size={16} className="absolute -right-1 -top-1 rounded-full bg-mute p-0.5 text-white" aria-hidden />}
@@ -69,7 +69,7 @@ export default async function Page() {
                 ? <span className="grid h-20 w-20 place-items-center rounded-2xl border-b-[6px] border-[#c9d4df] bg-[#e3ebf2] text-mute" aria-label={`${u.title} teszt – zárolva`}><Trophy size={34} aria-hidden /></span>
                 : <Link href={href(u.countries, Math.min(15, u.countries.length * 3))} aria-label={`${u.title} záróteszt`}
                     className={`grid h-20 w-20 place-items-center rounded-2xl border-b-[6px] border-black/20 text-white transition hover:-translate-y-0.5 ${u.test.state === "current" ? "animate-wiggle" : ""}`}
-                    style={{ background: u.test.state === "done" ? "#f59e0b" : u.color }}>
+                    style={{ background: u.test.state === "done" ? "#e39b2d" : u.color }}>
                     {u.test.state === "done" ? <Crown size={34} aria-hidden /> : <Trophy size={34} aria-hidden />}
                   </Link>}
               <span className="mt-1 text-xs font-extrabold">Egységteszt{u.test.best !== null ? ` · ${Math.round(u.test.best * 100)}%` : ""}</span>

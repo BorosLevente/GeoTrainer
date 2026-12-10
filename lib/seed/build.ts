@@ -2,6 +2,7 @@ import { countryNameEn, countryNameHu } from "@/lib/geo/countries";
 import type {
   CategoryRow, ClueRow, CountryComparisonRow, CountryRow, QuestionCountryRow, QuestionOptionRow, QuestionRow, RegionRow, TableRows
 } from "@/types/domain";
+import { buildGuideQuestions, loadAllGuides } from "./guides";
 import { LEFT_HAND, META_CLUES, REGIONAL_CLUES, WORLD_COUNTRY_FACTS, plonkitUrl } from "./meta";
 import { CHOICE_FACTS, COMPARISON_FACTS, COUNTRY_FACTS, DE_REGIONS, FACT_LICENSE, HU_REGIONS, LETTER_FACTS, REGION_FACTS, SRC, TRUE_FALSE_FACTS } from "./facts";
 import { stableId } from "./ids";
@@ -54,6 +55,12 @@ export function buildContentSeed(): Seed {
     id: countryId(iso2), iso2, name_hu: countryNameHu(iso2) ?? iso2, name_en: countryNameEn(iso2) ?? iso2, continent,
     source_url: SRC.iso3166.url, license: "ISO 3166-1 kód; nevek: i18n-iso-countries (MIT, CLDR alapú); kontinens: UN M49",
     coverage_status: "unknown", rollout_phase: 2, created_at: T0, updated_at: T0
+  });
+  // Útmutatóval rendelkező, de még fel nem vett országok (Plonk It-import)
+  const guides = loadAllGuides();
+  for (const g of guides) if (!countries.some((c) => c.iso2 === g.iso2)) countries.push({
+    id: countryId(g.iso2), iso2: g.iso2, name_hu: countryNameHu(g.iso2) ?? g.title, name_en: g.title, continent: g.continent,
+    source_url: g.source, license: "ISO 3166-1 kód; útmutató: Plonk It (CC BY-NC-SA 4.0)", coverage_status: "unknown", rollout_phase: 3, created_at: T0, updated_at: T0
   });
   const name = (iso2: string) => countries.find((c) => c.iso2 === iso2)?.name_hu ?? iso2;
 
@@ -124,6 +131,45 @@ export function buildContentSeed(): Seed {
     });
   }
 
+  // „Mi az ország X-e?” – fordított tényt kérdező, egyországos körben is értelmes kérdések
+  const facts = new Map<string, { plate: string | null; tld: string | null; phone: string | null }>();
+  for (const [iso2, plate, tld, phone] of COUNTRY_FACTS) facts.set(iso2, { plate, tld, phone });
+  for (const [iso2, plate, tld, phone] of WORLD_COUNTRY_FACTS) facts.set(iso2, { plate, tld, phone });
+  const contOf = (iso2: string) => countries.find((c) => c.iso2 === iso2)?.continent;
+  const reverse: ["plate" | "tld" | "phone", string, string, string][] = [
+    ["phone", "contact-info", "melyik a nemzetközi telefon-hívószáma? (Cégtáblákon, reklámokon gyakran látod.)", "hívószám"],
+    ["tld", "contact-info", "melyik az internetes országkódja (webcímek vége)?", "internetes országkód"],
+    ["plate", "license-plates", "melyik a nemzetközi gépjárműjelzése (a rendszám kék sávjában vagy ovális matricán)?", "gépjárműjelzés"]
+  ];
+  for (const [iso2, f] of facts) for (const [field, catSlug, ask, label] of reverse) {
+    const value = f[field];
+    if (!value) continue;
+    const pool = [...facts].filter(([o, of]) => o !== iso2 && of[field] && of[field] !== value)
+      .sort((a, b) => Number(contOf(b[0]) === contOf(iso2)) - Number(contOf(a[0]) === contOf(iso2)) || (a[0] < b[0] ? -1 : 1));
+    const near = pool.filter(([o]) => contOf(o) === contOf(iso2));
+    const step = Math.max(1, Math.floor(near.length / 3));
+    const wrong = (near.length >= 3 ? [near[0], near[step], near[Math.min(near.length - 1, 2 * step)]] : pool.slice(0, 3)).map(([o, of]) => ({ o, v: of[field]! }));
+    const key = `rev-${field}-${iso2}`;
+    const q = question(key, {
+      type: "multiple_choice", prompt: `${name(iso2)}: ${ask}`, category_id: cat(catSlug), difficulty: field === "tld" ? 2 : 3, tags: ["about-country", "forditott"],
+      explanation: `${name(iso2)} ${label}e: ${value}. A többi lehetőség: ${wrong.map((w) => `${w.v} = ${name(w.o)}`).join(", ")}.`,
+      sources: [field === "phone" ? SRC.phone : field === "tld" ? SRC.tld : SRC.plates], source_url: (field === "phone" ? SRC.phone : field === "tld" ? SRC.tld : SRC.plates).url
+    });
+    questions.push(q); qc.push({ question_id: q.id, country_id: countryId(iso2) });
+    [{ o: iso2, v: value }, ...wrong].forEach((w, j) => options.push({ id: stableId("option", `${key}-${j}`), question_id: q.id, label: w.v, is_correct: j === 0, position: (j + iso2.charCodeAt(0)) % 4, explanation: j ? `${w.v}: ${name(w.o)}` : null }));
+  }
+
+  // Plonk It-útmutatókból generált kérdések
+  for (const g of buildGuideQuestions(guides, name)) {
+    const q = question(g.key, {
+      type: "multiple_choice", prompt: g.prompt, category_id: cat(g.category), difficulty: g.difficulty, certainty: "indicator",
+      explanation: g.explanation, sources: [{ url: g.source, title: "Plonk It országútmutató (CC BY-NC-SA 4.0)" }], source_url: g.source,
+      license: "Plonk It (CC BY-NC-SA 4.0), a tulajdonos engedélyével", tags: [g.kind === "about" ? "about-country" : "which-country", "plonkit", g.topic]
+    });
+    questions.push(q); qc.push({ question_id: q.id, country_id: countryId(g.iso2) });
+    g.options.forEach((o, j) => options.push({ id: stableId("option", `${g.key}-${o.iso2}`), question_id: q.id, label: o.label, is_correct: o.correct, position: j, explanation: o.correct ? null : `Ez ${name(o.iso2)} leírása/neve.` }));
+  }
+
   // Közlekedési oldal: igaz/hamis minden országra
   for (const c of countries) {
     const left = LEFT_HAND.has(c.iso2);
@@ -148,7 +194,7 @@ export function buildContentSeed(): Seed {
       type: "multiple_choice", prompt: `${desc} Melyik ország a legvalószínűbb?`, category_id: cat(category), difficulty, certainty,
       image_url: img ? `/meta/${img}.svg` : null, image_alt: img ? `Saját illusztráció: ${desc}` : "", image_attribution: img ? "GeoTrainer saját rajz" : null,
       explanation: `${desc.replace(/\.$/, "")} – ez ${n} jellegzetes jele.${certainty === "indicator" ? ` Nem kizárólagos: ${wrong.map(name).join(", ")} esetében ez nem jellemző, de máshol előfordulhat, ezért más jelekkel együtt használd.` : ""}`,
-      sources: [more], source_url: more.url, tags: ["meta"]
+      sources: [more], source_url: more.url, tags: ["meta", "which-country"]
     });
     questions.push(q); qc.push({ question_id: q.id, country_id: countryId(iso2) });
     const opts = [iso2, ...wrong];

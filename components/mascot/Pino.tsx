@@ -6,8 +6,8 @@ export type Mood = "idle" | "happy" | "sad" | "think";
 
 export function Pino({ mood = "idle", size = 96, className = "" }: { mood?: Mood; size?: number; className?: string }) {
   const anim = mood === "happy" ? "animate-hop" : mood === "sad" ? "animate-droop" : "animate-bob";
-  const body = mood === "sad" ? "#0ea5e9" : "#16a34a";
-  const dark = mood === "sad" ? "#0377ad" : "#0f7a36";
+  const body = mood === "sad" ? "#5b7a99" : "#0f8b7d";
+  const dark = mood === "sad" ? "#3f5a75" : "#0b6b60";
   return (
     <svg viewBox="0 0 120 140" width={size} height={size * 140 / 120} className={`${anim} ${className}`} aria-hidden>
       <ellipse cx="60" cy="132" rx="26" ry="6" fill="#1c2b3a" opacity=".12" />
@@ -36,7 +36,7 @@ export function Pino({ mood = "idle", size = 96, className = "" }: { mood?: Mood
         : mood === "think" ? <path d="M52 72 h14" stroke="#1c2b3a" strokeWidth="4" strokeLinecap="round" />
         : <path d="M48 66 q12 14 24 0 z" fill="#1c2b3a" />}
       {/* sapka télen */}
-      <path d="M30 22 q30 -30 60 0 q-30 -8 -60 0z" fill="#e11d48" /><circle cx="60" cy="0" r="6" fill="#fff" />
+      <path d="M30 22 q30 -30 60 0 q-30 -8 -60 0z" fill="#b9472a" /><circle cx="60" cy="0" r="6" fill="#fff" />
       <rect x="28" y="18" width="64" height="9" rx="4.5" fill="#fff" />
     </svg>
   );
@@ -44,7 +44,7 @@ export function Pino({ mood = "idle", size = 96, className = "" }: { mood?: Mood
 
 /** Szövegbuborék Pinó mellé. */
 export function Bubble({ children, tone = "default", className = "" }: { children: React.ReactNode; tone?: "default" | "ok" | "bad"; className?: string }) {
-  const c = tone === "ok" ? "border-ok/40 bg-[#ecfdf3]" : tone === "bad" ? "border-bad/40 bg-[#fff1f3]" : "border-line bg-panel";
+  const c = tone === "ok" ? "border-ok/40 bg-[#eef8f1]" : tone === "bad" ? "border-bad/40 bg-[#fdf0ec]" : "border-line bg-panel";
   return (
     <div className={`relative animate-pop rounded-2xl border-2 ${c} px-4 py-3 text-sm shadow-glass ${className}`}>
       <span className={`absolute -left-[9px] bottom-5 h-4 w-4 rotate-45 border-b-2 border-l-2 ${c}`} aria-hidden />

@@ -1,0 +1,978 @@
+[
+ {
+  "iso2": "AD",
+  "slug": "andorra",
+  "title": "Andorra",
+  "continent": "Európa",
+  "items": 17,
+  "images": 0
+ },
+ {
+  "iso2": "AE",
+  "slug": "united-arab-emirates",
+  "title": "United Arab Emirates",
+  "continent": "Ázsia",
+  "items": 25,
+  "images": 0
+ },
+ {
+  "iso2": "AL",
+  "slug": "albania",
+  "title": "Albania",
+  "continent": "Európa",
+  "items": 38,
+  "images": 0
+ },
+ {
+  "iso2": "AR",
+  "slug": "argentina",
+  "title": "Argentina",
+  "continent": "Dél-Amerika",
+  "items": 58,
+  "images": 0
+ },
+ {
+  "iso2": "AS",
+  "slug": "american-samoa",
+  "title": "American Samoa",
+  "continent": "Óceánia",
+  "items": 8,
+  "images": 0
+ },
+ {
+  "iso2": "AT",
+  "slug": "austria",
+  "title": "Austria",
+  "continent": "Európa",
+  "items": 40,
+  "images": 0
+ },
+ {
+  "iso2": "AU",
+  "slug": "australia",
+  "title": "Australia",
+  "continent": "Óceánia",
+  "items": 78,
+  "images": 0
+ },
+ {
+  "iso2": "BD",
+  "slug": "bangladesh",
+  "title": "Bangladesh",
+  "continent": "Ázsia",
+  "items": 45,
+  "images": 0
+ },
+ {
+  "iso2": "BE",
+  "slug": "belgium",
+  "title": "Belgium",
+  "continent": "Európa",
+  "items": 38,
+  "images": 0
+ },
+ {
+  "iso2": "BG",
+  "slug": "bulgaria",
+  "title": "Bulgaria",
+  "continent": "Európa",
+  "items": 33,
+  "images": 0
+ },
+ {
+  "iso2": "BM",
+  "slug": "bermuda",
+  "title": "Bermuda",
+  "continent": "Észak-Amerika",
+  "items": 14,
+  "images": 0
+ },
+ {
+  "iso2": "BO",
+  "slug": "bolivia",
+  "title": "Bolivia",
+  "continent": "Dél-Amerika",
+  "items": 63,
+  "images": 0
+ },
+ {
+  "iso2": "BR",
+  "slug": "brazil",
+  "title": "Brazil",
+  "continent": "Dél-Amerika",
+  "items": 117,
+  "images": 0
+ },
+ {
+  "iso2": "BT",
+  "slug": "bhutan",
+  "title": "Bhutan",
+  "continent": "Ázsia",
+  "items": 22,
+  "images": 0
+ },
+ {
+  "iso2": "BW",
+  "slug": "botswana",
+  "title": "Botswana",
+  "continent": "Afrika",
+  "items": 37,
+  "images": 0
+ },
+ {
+  "iso2": "BY",
+  "slug": "belarus",
+  "title": "Belarus",
+  "continent": "Európa",
+  "items": 7,
+  "images": 0
+ },
+ {
+  "iso2": "CA",
+  "slug": "canada",
+  "title": "Canada",
+  "continent": "Észak-Amerika",
+  "items": 110,
+  "images": 0
+ },
+ {
+  "iso2": "CC",
+  "slug": "cook-islands",
+  "title": "Cocos Islands",
+  "continent": "Óceánia",
+  "items": 13,
+  "images": 0
+ },
+ {
+  "iso2": "CH",
+  "slug": "switzerland",
+  "title": "Switzerland",
+  "continent": "Európa",
+  "items": 42,
+  "images": 0
+ },
+ {
+  "iso2": "CL",
+  "slug": "chile",
+  "title": "Chile",
+  "continent": "Dél-Amerika",
+  "items": 74,
+  "images": 0
+ },
+ {
+  "iso2": "CO",
+  "slug": "colombia",
+  "title": "Colombia",
+  "continent": "Dél-Amerika",
+  "items": 24,
+  "images": 0
+ },
+ {
+  "iso2": "CR",
+  "slug": "costa-rica",
+  "title": "Costa Rica",
+  "continent": "Észak-Amerika",
+  "items": 89,
+  "images": 0
+ },
+ {
+  "iso2": "CW",
+  "slug": "curacao",
+  "title": "Curaçao",
+  "continent": "Dél-Amerika",
+  "items": 14,
+  "images": 0
+ },
+ {
+  "iso2": "CX",
+  "slug": "christmas-island",
+  "title": "Christmas Island",
+  "continent": "Óceánia",
+  "items": 14,
+  "images": 0
+ },
+ {
+  "iso2": "CY",
+  "slug": "cyprus",
+  "title": "Cyprus",
+  "continent": "Európa",
+  "items": 37,
+  "images": 0
+ },
+ {
+  "iso2": "CZ",
+  "slug": "czechia",
+  "title": "Czechia",
+  "continent": "Európa",
+  "items": 65,
+  "images": 0
+ },
+ {
+  "iso2": "DE",
+  "slug": "germany",
+  "title": "Germany",
+  "continent": "Európa",
+  "items": 75,
+  "images": 0
+ },
+ {
+  "iso2": "DK",
+  "slug": "denmark",
+  "title": "Denmark",
+  "continent": "Európa",
+  "items": 33,
+  "images": 0
+ },
+ {
+  "iso2": "DO",
+  "slug": "dominican-republic",
+  "title": "Dominican Republic",
+  "continent": "Észak-Amerika",
+  "items": 14,
+  "images": 0
+ },
+ {
+  "iso2": "EC",
+  "slug": "ecuador",
+  "title": "Ecuador",
+  "continent": "Dél-Amerika",
+  "items": 35,
+  "images": 0
+ },
+ {
+  "iso2": "EE",
+  "slug": "estonia",
+  "title": "Estonia",
+  "continent": "Európa",
+  "items": 26,
+  "images": 0
+ },
+ {
+  "iso2": "EG",
+  "slug": "egypt",
+  "title": "Egypt",
+  "continent": "Afrika",
+  "items": 14,
+  "images": 0
+ },
+ {
+  "iso2": "ES",
+  "slug": "spain",
+  "title": "Spain",
+  "continent": "Európa",
+  "items": 130,
+  "images": 0
+ },
+ {
+  "iso2": "FI",
+  "slug": "finland",
+  "title": "Finland",
+  "continent": "Európa",
+  "items": 55,
+  "images": 0
+ },
+ {
+  "iso2": "FO",
+  "slug": "faroe-islands",
+  "title": "Faroe Islands",
+  "continent": "Európa",
+  "items": 21,
+  "images": 0
+ },
+ {
+  "iso2": "FR",
+  "slug": "france",
+  "title": "France",
+  "continent": "Európa",
+  "items": 98,
+  "images": 0
+ },
+ {
+  "iso2": "GB",
+  "slug": "united-kingdom",
+  "title": "United Kingdom",
+  "continent": "Európa",
+  "items": 54,
+  "images": 0
+ },
+ {
+  "iso2": "GH",
+  "slug": "ghana",
+  "title": "Ghana",
+  "continent": "Afrika",
+  "items": 30,
+  "images": 0
+ },
+ {
+  "iso2": "GI",
+  "slug": "gibraltar",
+  "title": "Gibraltar",
+  "continent": "Európa",
+  "items": 11,
+  "images": 0
+ },
+ {
+  "iso2": "GL",
+  "slug": "greenland",
+  "title": "Greenland",
+  "continent": "Észak-Amerika",
+  "items": 58,
+  "images": 0
+ },
+ {
+  "iso2": "GR",
+  "slug": "greece",
+  "title": "Greece",
+  "continent": "Európa",
+  "items": 36,
+  "images": 0
+ },
+ {
+  "iso2": "GT",
+  "slug": "guatemala",
+  "title": "Guatemala",
+  "continent": "Észak-Amerika",
+  "items": 29,
+  "images": 0
+ },
+ {
+  "iso2": "GU",
+  "slug": "guam",
+  "title": "Guam",
+  "continent": "Óceánia",
+  "items": 13,
+  "images": 0
+ },
+ {
+  "iso2": "HK",
+  "slug": "hong-kong",
+  "title": "Hong Kong",
+  "continent": "Ázsia",
+  "items": 45,
+  "images": 0
+ },
+ {
+  "iso2": "HR",
+  "slug": "croatia",
+  "title": "Croatia",
+  "continent": "Európa",
+  "items": 34,
+  "images": 0
+ },
+ {
+  "iso2": "HU",
+  "slug": "hungary",
+  "title": "Hungary",
+  "continent": "Európa",
+  "items": 29,
+  "images": 0
+ },
+ {
+  "iso2": "ID",
+  "slug": "indonesia",
+  "title": "Indonesia",
+  "continent": "Ázsia",
+  "items": 64,
+  "images": 0
+ },
+ {
+  "iso2": "IE",
+  "slug": "ireland",
+  "title": "Ireland",
+  "continent": "Európa",
+  "items": 32,
+  "images": 0
+ },
+ {
+  "iso2": "IL",
+  "slug": "israel-west-bank",
+  "title": "Israel & the West Bank",
+  "continent": "Ázsia",
+  "items": 66,
+  "images": 0
+ },
+ {
+  "iso2": "IM",
+  "slug": "isle-of-man",
+  "title": "Isle of Man",
+  "continent": "Európa",
+  "items": 22,
+  "images": 0
+ },
+ {
+  "iso2": "IN",
+  "slug": "india",
+  "title": "India",
+  "continent": "Ázsia",
+  "items": 111,
+  "images": 0
+ },
+ {
+  "iso2": "IO",
+  "slug": "british-indian-ocean-territory",
+  "title": "British Indian Ocean Territory",
+  "continent": "Ázsia",
+  "items": 11,
+  "images": 0
+ },
+ {
+  "iso2": "IS",
+  "slug": "iceland",
+  "title": "Iceland",
+  "continent": "Európa",
+  "items": 33,
+  "images": 0
+ },
+ {
+  "iso2": "IT",
+  "slug": "italy",
+  "title": "Italy",
+  "continent": "Európa",
+  "items": 56,
+  "images": 0
+ },
+ {
+  "iso2": "JE",
+  "slug": "jersey",
+  "title": "Jersey",
+  "continent": "Európa",
+  "items": 20,
+  "images": 0
+ },
+ {
+  "iso2": "JO",
+  "slug": "jordan",
+  "title": "Jordan",
+  "continent": "Ázsia",
+  "items": 26,
+  "images": 0
+ },
+ {
+  "iso2": "JP",
+  "slug": "japan",
+  "title": "Japan",
+  "continent": "Ázsia",
+  "items": 86,
+  "images": 0
+ },
+ {
+  "iso2": "KE",
+  "slug": "kenya",
+  "title": "Kenya",
+  "continent": "Afrika",
+  "items": 43,
+  "images": 0
+ },
+ {
+  "iso2": "KG",
+  "slug": "kyrgyzstan",
+  "title": "Kyrgyzstan",
+  "continent": "Ázsia",
+  "items": 113,
+  "images": 0
+ },
+ {
+  "iso2": "KH",
+  "slug": "cambodia",
+  "title": "Cambodia",
+  "continent": "Ázsia",
+  "items": 42,
+  "images": 0
+ },
+ {
+  "iso2": "KR",
+  "slug": "south-korea",
+  "title": "South Korea",
+  "continent": "Ázsia",
+  "items": 28,
+  "images": 0
+ },
+ {
+  "iso2": "KZ",
+  "slug": "kazakhstan",
+  "title": "Kazakhstan",
+  "continent": "Ázsia",
+  "items": 60,
+  "images": 0
+ },
+ {
+  "iso2": "LA",
+  "slug": "laos",
+  "title": "Laos",
+  "continent": "Ázsia",
+  "items": 33,
+  "images": 0
+ },
+ {
+  "iso2": "LB",
+  "slug": "lebanon",
+  "title": "Lebanon",
+  "continent": "Ázsia",
+  "items": 26,
+  "images": 0
+ },
+ {
+  "iso2": "LI",
+  "slug": "liechtenstein",
+  "title": "Liechtenstein",
+  "continent": "Európa",
+  "items": 30,
+  "images": 0
+ },
+ {
+  "iso2": "LK",
+  "slug": "sri-lanka",
+  "title": "Sri Lanka",
+  "continent": "Ázsia",
+  "items": 26,
+  "images": 0
+ },
+ {
+  "iso2": "LS",
+  "slug": "lesotho",
+  "title": "Lesotho",
+  "continent": "Afrika",
+  "items": 22,
+  "images": 0
+ },
+ {
+  "iso2": "LT",
+  "slug": "lithuania",
+  "title": "Lithuania",
+  "continent": "Európa",
+  "items": 26,
+  "images": 0
+ },
+ {
+  "iso2": "LU",
+  "slug": "luxembourg",
+  "title": "Luxembourg",
+  "continent": "Európa",
+  "items": 22,
+  "images": 0
+ },
+ {
+  "iso2": "LV",
+  "slug": "latvia",
+  "title": "Latvia",
+  "continent": "Európa",
+  "items": 19,
+  "images": 0
+ },
+ {
+  "iso2": "MC",
+  "slug": "monaco",
+  "title": "Monaco",
+  "continent": "Európa",
+  "items": 9,
+  "images": 0
+ },
+ {
+  "iso2": "ME",
+  "slug": "montenegro",
+  "title": "Montenegro",
+  "continent": "Európa",
+  "items": 21,
+  "images": 0
+ },
+ {
+  "iso2": "MG",
+  "slug": "madagascar",
+  "title": "Madagascar",
+  "continent": "Afrika",
+  "items": 53,
+  "images": 0
+ },
+ {
+  "iso2": "MK",
+  "slug": "north-macedonia",
+  "title": "North Macedonia",
+  "continent": "Európa",
+  "items": 26,
+  "images": 0
+ },
+ {
+  "iso2": "ML",
+  "slug": "mali",
+  "title": "Mali",
+  "continent": "Afrika",
+  "items": 34,
+  "images": 0
+ },
+ {
+  "iso2": "MN",
+  "slug": "mongolia",
+  "title": "Mongolia",
+  "continent": "Ázsia",
+  "items": 92,
+  "images": 0
+ },
+ {
+  "iso2": "MO",
+  "slug": "macau",
+  "title": "Macau",
+  "continent": "Ázsia",
+  "items": 12,
+  "images": 0
+ },
+ {
+  "iso2": "MP",
+  "slug": "northern-mariana-islands",
+  "title": "Northern Mariana Islands",
+  "continent": "Óceánia",
+  "items": 12,
+  "images": 0
+ },
+ {
+  "iso2": "MT",
+  "slug": "malta",
+  "title": "Malta",
+  "continent": "Európa",
+  "items": 16,
+  "images": 0
+ },
+ {
+  "iso2": "MX",
+  "slug": "mexico",
+  "title": "Mexico",
+  "continent": "Észak-Amerika",
+  "items": 102,
+  "images": 0
+ },
+ {
+  "iso2": "MY",
+  "slug": "malaysia",
+  "title": "Malaysia",
+  "continent": "Ázsia",
+  "items": 33,
+  "images": 0
+ },
+ {
+  "iso2": "NA",
+  "slug": "namibia",
+  "title": "Namibia",
+  "continent": "Afrika",
+  "items": 84,
+  "images": 0
+ },
+ {
+  "iso2": "NG",
+  "slug": "nigeria",
+  "title": "Nigeria",
+  "continent": "Afrika",
+  "items": 30,
+  "images": 0
+ },
+ {
+  "iso2": "NL",
+  "slug": "netherlands",
+  "title": "Netherlands",
+  "continent": "Európa",
+  "items": 53,
+  "images": 0
+ },
+ {
+  "iso2": "NO",
+  "slug": "norway",
+  "title": "Norway",
+  "continent": "Európa",
+  "items": 56,
+  "images": 0
+ },
+ {
+  "iso2": "NP",
+  "slug": "nepal",
+  "title": "Nepal",
+  "continent": "Ázsia",
+  "items": 98,
+  "images": 0
+ },
+ {
+  "iso2": "NZ",
+  "slug": "new-zealand",
+  "title": "New Zealand",
+  "continent": "Óceánia",
+  "items": 78,
+  "images": 0
+ },
+ {
+  "iso2": "OM",
+  "slug": "oman",
+  "title": "Oman",
+  "continent": "Ázsia",
+  "items": 75,
+  "images": 0
+ },
+ {
+  "iso2": "PA",
+  "slug": "panama",
+  "title": "Panama",
+  "continent": "Észak-Amerika",
+  "items": 35,
+  "images": 0
+ },
+ {
+  "iso2": "PE",
+  "slug": "peru",
+  "title": "Peru",
+  "continent": "Dél-Amerika",
+  "items": 67,
+  "images": 0
+ },
+ {
+  "iso2": "PH",
+  "slug": "philippines",
+  "title": "Philippines",
+  "continent": "Ázsia",
+  "items": 48,
+  "images": 0
+ },
+ {
+  "iso2": "PK",
+  "slug": "pakistan",
+  "title": "Pakistan",
+  "continent": "Ázsia",
+  "items": 26,
+  "images": 0
+ },
+ {
+  "iso2": "PL",
+  "slug": "poland",
+  "title": "Poland",
+  "continent": "Európa",
+  "items": 38,
+  "images": 0
+ },
+ {
+  "iso2": "PR",
+  "slug": "puerto-rico",
+  "title": "Puerto Rico",
+  "continent": "Észak-Amerika",
+  "items": 19,
+  "images": 0
+ },
+ {
+  "iso2": "PT",
+  "slug": "portugal",
+  "title": "Portugal",
+  "continent": "Európa",
+  "items": 36,
+  "images": 0
+ },
+ {
+  "iso2": "QA",
+  "slug": "qatar",
+  "title": "Qatar",
+  "continent": "Ázsia",
+  "items": 29,
+  "images": 0
+ },
+ {
+  "iso2": "RE",
+  "slug": "reunion",
+  "title": "Reunion",
+  "continent": "Afrika",
+  "items": 15,
+  "images": 0
+ },
+ {
+  "iso2": "RO",
+  "slug": "romania",
+  "title": "Romania",
+  "continent": "Európa",
+  "items": 37,
+  "images": 0
+ },
+ {
+  "iso2": "RS",
+  "slug": "serbia",
+  "title": "Serbia",
+  "continent": "Európa",
+  "items": 22,
+  "images": 0
+ },
+ {
+  "iso2": "RU",
+  "slug": "russia",
+  "title": "Russia",
+  "continent": "Európa",
+  "items": 133,
+  "images": 0
+ },
+ {
+  "iso2": "RW",
+  "slug": "rwanda",
+  "title": "Rwanda",
+  "continent": "Afrika",
+  "items": 33,
+  "images": 0
+ },
+ {
+  "iso2": "SE",
+  "slug": "sweden",
+  "title": "Sweden",
+  "continent": "Európa",
+  "items": 130,
+  "images": 0
+ },
+ {
+  "iso2": "SG",
+  "slug": "singapore",
+  "title": "Singapore",
+  "continent": "Ázsia",
+  "items": 18,
+  "images": 0
+ },
+ {
+  "iso2": "SI",
+  "slug": "slovenia",
+  "title": "Slovenia",
+  "continent": "Európa",
+  "items": 25,
+  "images": 0
+ },
+ {
+  "iso2": "SJ",
+  "slug": "svalbard",
+  "title": "Svalbard",
+  "continent": "Európa",
+  "items": 15,
+  "images": 0
+ },
+ {
+  "iso2": "SK",
+  "slug": "slovakia",
+  "title": "Slovakia",
+  "continent": "Európa",
+  "items": 58,
+  "images": 0
+ },
+ {
+  "iso2": "SM",
+  "slug": "san-marino",
+  "title": "San Marino",
+  "continent": "Európa",
+  "items": 11,
+  "images": 0
+ },
+ {
+  "iso2": "SN",
+  "slug": "senegal",
+  "title": "Senegal",
+  "continent": "Afrika",
+  "items": 34,
+  "images": 0
+ },
+ {
+  "iso2": "SZ",
+  "slug": "eswatini",
+  "title": "Eswatini",
+  "continent": "Afrika",
+  "items": 18,
+  "images": 0
+ },
+ {
+  "iso2": "TH",
+  "slug": "thailand",
+  "title": "Thailand",
+  "continent": "Ázsia",
+  "items": 89,
+  "images": 0
+ },
+ {
+  "iso2": "TN",
+  "slug": "tunisia",
+  "title": "Tunisia",
+  "continent": "Afrika",
+  "items": 30,
+  "images": 0
+ },
+ {
+  "iso2": "TR",
+  "slug": "turkey",
+  "title": "Turkey",
+  "continent": "Európa",
+  "items": 65,
+  "images": 0
+ },
+ {
+  "iso2": "TW",
+  "slug": "taiwan",
+  "title": "Taiwan",
+  "continent": "Ázsia",
+  "items": 61,
+  "images": 0
+ },
+ {
+  "iso2": "TZ",
+  "slug": "tanzania",
+  "title": "Tanzania",
+  "continent": "Afrika",
+  "items": 11,
+  "images": 0
+ },
+ {
+  "iso2": "UA",
+  "slug": "ukraine",
+  "title": "Ukraine",
+  "continent": "Európa",
+  "items": 52,
+  "images": 0
+ },
+ {
+  "iso2": "UG",
+  "slug": "uganda",
+  "title": "Uganda",
+  "continent": "Afrika",
+  "items": 36,
+  "images": 0
+ },
+ {
+  "iso2": "US",
+  "slug": "united-states",
+  "title": "United States of America",
+  "continent": "Észak-Amerika",
+  "items": 195,
+  "images": 0
+ },
+ {
+  "iso2": "UY",
+  "slug": "uruguay",
+  "title": "Uruguay",
+  "continent": "Dél-Amerika",
+  "items": 34,
+  "images": 0
+ },
+ {
+  "iso2": "VI",
+  "slug": "us-virgin-islands",
+  "title": "US Virgin Islands",
+  "continent": "Észak-Amerika",
+  "items": 11,
+  "images": 0
+ },
+ {
+  "iso2": "VN",
+  "slug": "vietnam",
+  "title": "Vietnam",
+  "continent": "Ázsia",
+  "items": 63,
+  "images": 0
+ },
+ {
+  "iso2": "VU",
+  "slug": "vanuatu",
+  "title": "Vanuatu",
+  "continent": "Óceánia",
+  "items": 12,
+  "images": 0
+ },
+ {
+  "iso2": "ZA",
+  "slug": "south-africa",
+  "title": "South Africa",
+  "continent": "Afrika",
+  "items": 49,
+  "images": 0
+ }
+]
