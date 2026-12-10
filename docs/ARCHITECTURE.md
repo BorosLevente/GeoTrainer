@@ -43,3 +43,6 @@ lib/server/store/*      DataStore interfész:  MemoryStore / FileStore (demo)  |
 
 ## ADR-2: Demo mód fájl-adatbázissal
 **Döntés:** Supabase-kulcsok nélkül a teljes alkalmazás helyi JSON-fájlon fut, a demo fiókok seedből jönnek. **Következmény:** azonnali kipróbálhatóság és E2E-tesztelhetőség Docker nélkül; éles használatra nem alkalmas (egy folyamat, nyilvános demo jelszavak) – Vercelen automatikusan nem kapcsol be.
+
+## Olvasási gyorsítótár (2026-12)
+`CachingStore` (lib/server/store/cache.ts) a Supabase-tároló elé kerül: a közös, ritkán változó táblák (országok, régiók, kategóriák, kérdések, tananyagok, beállítások) listázását 60 mp-ig tárolja. Saját példányon belüli írás azonnal érvényteleníti az adott táblát; több Vercel-példány között legfeljebb 60 mp-ig látszhat régi adat. Felhasználóhoz kötött szűrésű lekérdezés sosem kerül bele; az egyedi lekérdezés (`first`, pl. válaszértékeléskor) mindig friss.

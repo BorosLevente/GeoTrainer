@@ -33,3 +33,6 @@
 - Mentés: Supabase › Database › Backups (Pro: napi, PITR külön).
 - Naplók: Vercel › Logs (a szerver `[geotrainer]` előtaggal naplózza a váratlan hibákat; titkot nem naplóz).
 - Felhasználói adatkérés (GDPR): a felhasználó maga exportálhat (Beállítások › Adataim › „Összes adatom letöltése (JSON)”) és törölheti a fiókját („TÖRLÉS” megerősítéssel).
+
+## Szerver-régió
+A `vercel.json` a szerveroldali függvényeket Londonba (`lhr1`) teszi, mert a Supabase-adatbázis ott van (eu-west-2). Ha az adatbázis más régióba kerül, ezt is írd át a legközelebbi Vercel-régióra (pl. Frankfurt: `fra1`) – különben minden lekérdezés lassú lesz.

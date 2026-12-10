@@ -13,7 +13,7 @@ const PINS = [
 
 export function Globe({ className = "" }: { className?: string }) {
   return (
-    <div className={`relative aspect-square ${className}`} aria-hidden>
+    <div className={`aspect-square ${className.includes("absolute") ? "" : "relative"} ${className}`} aria-hidden>
       <div className="absolute inset-[8%] rounded-full bg-brand/20 blur-3xl" />
       <svg viewBox="0 0 400 400" className="relative h-full w-full animate-float">
         <defs>

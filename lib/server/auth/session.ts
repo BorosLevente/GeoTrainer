@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Viewer } from "@/lib/permissions";
 import { getModeInfo } from "../config";
@@ -15,24 +16,32 @@ export async function setDemoCookie(token: string) {
 export async function clearDemoCookie() { (await cookies()).delete(DEMO_COOKIE); }
 export const demoToken = async () => (await cookies()).get(DEMO_COOKIE)?.value;
 
-/** A bejelentkezett felhasználó (vendég is). A jogosultságok MINDIG az adatbázisból jönnek. */
-export async function getViewer(): Promise<Viewer | null> {
+/**
+ * A bejelentkezett felhasználó (vendég is). A jogosultságok MINDIG az adatbázisból jönnek.
+ * Kérésenként egyszer fut (React cache): a layout és az oldal ugyanazt az eredményt kapja.
+ */
+export const getViewer = cache(async (): Promise<Viewer | null> => {
   const store = getStore();
   if (getModeInfo().mode === "demo") {
     const s = await demoResolve(store, await demoToken(), new Date());
     return s ? loadViewer(store, s.userId, s.email) : null;
   }
   const sb = await createSupabaseServerClient();
-  const { data: { user } } = await sb.auth.getUser();
-  if (!user) return null;
-  let viewer = await loadViewer(store, user.id, user.email ?? null);
+  // getClaims: a munkamenet-token aláírását helyben ellenőrzi a projekt nyilvános kulcsával (ES256, JWKS gyorsítótárazva),
+  // így nem kell minden oldalbetöltéskor az Auth-szerverhez fordulni. Lejárt tokennél előbb frissít.
+  const { data } = await sb.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub) return null;
+  const email = typeof claims.email === "string" && claims.email ? claims.email : null;
+  let viewer = await loadViewer(store, claims.sub, email);
   if (!viewer) {
     // a handle_new_user trigger hiánya/késése esetére
-    await store.upsert("profiles", { id: user.id, display_name: (user.user_metadata?.display_name as string) || user.email?.split("@")[0] || "Vendég", is_guest: !!user.is_anonymous }, ["id"], { ignoreDuplicates: true });
-    viewer = await loadViewer(store, user.id, user.email ?? null);
+    const meta = (claims.user_metadata ?? {}) as Record<string, unknown>;
+    await store.upsert("profiles", { id: claims.sub, display_name: (meta.display_name as string) || email?.split("@")[0] || "Vendég", is_guest: !!claims.is_anonymous }, ["id"], { ignoreDuplicates: true });
+    viewer = await loadViewer(store, claims.sub, email);
   }
   return viewer;
-}
+});
 
 export async function getCtx(): Promise<Ctx> {
   return { store: getStore(), viewer: await getViewer(), now: new Date() };

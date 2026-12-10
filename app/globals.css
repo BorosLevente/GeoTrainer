@@ -33,7 +33,7 @@ h1, h2, h3 { @apply font-display; }
     background: linear-gradient(120deg, rgba(46,230,255,.7), rgba(167,139,250,.35), rgba(61,255,168,.7));
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-panel2/80 px-4 py-2 text-sm font-medium transition duration-200 hover:border-brand/70 hover:text-ink hover:shadow-neon-sm active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none; }
+  .btn { @apply inline-flex whitespace-nowrap items-center justify-center gap-2 rounded-xl border border-line bg-panel2/80 px-4 py-2 text-sm font-medium transition duration-200 hover:border-brand/70 hover:text-ink hover:shadow-neon-sm active:scale-[.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none; }
   .btn-primary { @apply border-transparent bg-gradient-to-r from-brand to-accent bg-[length:200%_100%] font-semibold text-slate-950 hover:bg-[position:100%_0] hover:shadow-neon; }
   .btn-danger { @apply border-bad/40 text-bad hover:border-bad hover:bg-bad/10 hover:shadow-none; }
   .btn-ghost { @apply border-transparent bg-transparent hover:bg-panel2 hover:shadow-none; }

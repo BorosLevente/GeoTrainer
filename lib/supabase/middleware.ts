@@ -49,9 +49,11 @@ export async function updateSession(request: NextRequest) {
       }
     }
   });
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user && !isPublic(path)) return toLogin(request);
-  if (user && !user.is_anonymous && (path === "/login" || path === "/register")) {
+  // getClaims: helyi aláírás-ellenőrzés (nincs hálózati kör az Auth-szerverhez minden kérésnél); lejárt tokent frissít
+  const { data } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (!claims?.sub && !isPublic(path)) return toLogin(request);
+  if (claims?.sub && !claims.is_anonymous && (path === "/login" || path === "/register")) {
     const u = request.nextUrl.clone(); u.pathname = "/dashboard"; u.search = "";
     return NextResponse.redirect(u);
   }

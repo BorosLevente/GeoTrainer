@@ -28,9 +28,9 @@ export function requireModerator(ctx: Ctx): Viewer {
 
 /** A profil és a szerepek betöltése (a jogosultság mindig az adatbázisból, nem a klienstől származik). */
 export async function loadViewer(store: DataStore, userId: string, email: string | null): Promise<Viewer | null> {
-  const p = await store.first("profiles", { id: userId });
+  // a profil és a szerepek egyszerre (egy hálózati kör helyett kettő párhuzamosan)
+  const [p, roles] = await Promise.all([store.first("profiles", { id: userId }), store.list("user_roles", { where: { user_id: userId } })]);
   if (!p) return null;
-  const roles = await store.list("user_roles", { where: { user_id: userId } });
   return {
     id: p.id, email, displayName: p.display_name || "Felhasználó", isGuest: p.is_guest, role: p.role === "admin" ? "admin" : "user",
     appRoles: roles.map((r) => r.role as AppRole), settings: p.settings ?? {}
